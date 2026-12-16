@@ -18,6 +18,11 @@ which one is still working, and which one just finished. Click a row and you lan
 
 Needs Windows 10 or 11 (the .NET Framework 4.x that Windows already has).
 
+**Fastest:** download `Relay.exe` from the [latest release](https://github.com/ChinmayGit8765/relay/releases/latest) and run it.
+Windows SmartScreen may warn you because the file is not signed: click **More info**, then **Run anyway**.
+
+**From source:**
+
 ```cmd
 git clone https://github.com/ChinmayGit8765/relay
 cd relay
@@ -97,3 +102,7 @@ Codex approvals can be invisible. A frontmost Codex window does not confirm the 
 - `source\Build.cmd` builds `Relay.exe` with the compiler that Windows already has.
 - `tests\Run-Tests.ps1` runs the rules. The optional `-Before` mode requires the original Git repository and tag.
 - `tests\Run-Lab.ps1` is the real desktop test. It moves your mouse for about two minutes. `-Ui` runs the window checks, about one minute.
+
+## Licence
+
+MIT. See [LICENSE](LICENSE).
