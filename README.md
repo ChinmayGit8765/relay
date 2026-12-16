@@ -1,108 +1,248 @@
-# Relay
+<div align="center">
 
-**A desktop widget for people who run five AI coding agents at once and keep losing track of them.**
+<img src="previews/hero-banner.png" alt="Relay — Path of Exile-style Windows desktop HUD for Claude Code and Codex" width="100%" />
 
-Relay sits on the edge of your Windows desktop like a little Path of Exile inventory panel.
-It watches your Claude Code terminals and Codex chats, and tells you at a glance which one needs you,
-which one is still working, and which one just finished. Click a row and you land in that exact terminal tab and pane.
+<br />
+<br />
 
-![Relay in the Ember theme](previews/ember-now-details-previous.png)
+<a href="https://github.com/ChinmayGit8765/relay/releases/latest">
+  <img src="https://img.shields.io/badge/Download-Relay.exe_(v2.2)-DCAB68?style=for-the-badge&logo=windows&logoColor=171415&labelColor=2A211C" alt="Download Relay.exe v2.2" />
+</a>
+<a href="https://github.com/ChinmayGit8765/relay/releases/latest">
+  <img src="https://img.shields.io/badge/Size-170_KB_single_.exe-76C9FF?style=for-the-badge&labelColor=171415" alt="170 KB single exe" />
+</a>
+<a href="FINDINGS.md">
+  <img src="https://img.shields.io/badge/Idle_CPU-0.3%25-80DDBC?style=for-the-badge&labelColor=171415" alt="0.3% Idle CPU" />
+</a>
+<a href="LICENSE">
+  <img src="https://img.shields.io/badge/License-MIT-C5B49E?style=for-the-badge&labelColor=171415" alt="MIT License" />
+</a>
 
-- **No new harness.** Keep working in Claude Code, Codex and ChatGPT exactly as you do now. Relay only reads the logs they already write.
-- **No account, no API key, no server.** It sends nothing anywhere. No AI call is made.
-- **One 170 KB `.exe`.** Built with the C# compiler that ships with Windows. No Electron, no installer, no admin rights.
-- **Game-y on purpose.** Gems for states, segmented progress bars when a session has a real step list, a carved metal frame.
-  Four themes built in, and your own in a JSON file. See the [UI guide](UI-GUIDE.md).
+<br />
+<br />
 
-## Quick start
+[Download](https://github.com/ChinmayGit8765/relay/releases/latest) &nbsp;·&nbsp; [Reels Workflow](#scroll-reels-let-relay-hold-the-watch) &nbsp;·&nbsp; [Multi-Terminal Teleport](#drowning-in-16-terminals-teleport-in-one-click) &nbsp;·&nbsp; [Themes](#four-themes-and-a-compact-edge-strip) &nbsp;·&nbsp; [Quick Start](#quick-start) &nbsp;·&nbsp; [Manual](#controls-and-state-guide)
 
-Needs Windows 10 or 11 (the .NET Framework 4.x that Windows already has).
+</div>
 
-**Fastest:** download `Relay.exe` from the [latest release](https://github.com/ChinmayGit8765/relay/releases/latest) and run it.
-Windows SmartScreen may warn you because the file is not signed: click **More info**, then **Run anyway**.
+---
 
-**From source:**
+## Scroll Reels. Let Relay Hold the Watch.
+
+You spin up Claude Code on a Minecraft lava shader bug, a late-night ramen scraper, a VST stereo chorus fix, and a porch raccoon detector—then go scroll Reels or watch YouTube while they cook.
+
+Without Relay, you nervously `Alt+Tab` every 20 seconds to see if an agent finished or froze on a permission prompt. **With Relay**, a carved-metal HUD sits quietly on the edge of your Windows screen. The second an agent needs permission or finishes a reply, its gem lights up—**and one click snaps you straight into that exact terminal tab and split pane.**
+
+<div align="center">
+  <img src="previews/demo-reels-sidebar.gif" alt="Scrolling Reels on desktop while Relay tracks Claude Code and Codex tasks on the side and teleports to the waiting terminal in one click" width="100%" />
+  <sub><em>Keep watching Reels or YouTube. When an agent hits a prompt or finishes, click its row in Relay to jump straight into the focused split pane.</em></sub>
+</div>
+
+---
+
+## Drowning in 16 Terminals? Teleport in One Click.
+
+Running a dozen identical Windows Terminal windows, renamed tabs, moving spinner icons (`◐ ◑`), and split panes? Relay turns terminal chaos into a calm, ordered list—and **proves** which pane owns each session instead of guessing from titles.
+
+<div align="center">
+  <img src="previews/demo-terminal-chaos.gif" alt="Jumping directly from Relay into buried Windows Terminal windows, renamed tabs, and split panes via mouse click and Ctrl+Alt+N" width="100%" />
+  <sub><em>Click any row—or hit <code>Ctrl+Alt+N</code> from any app—to cycle straight through waiting sessions in 0.2 seconds with keyboard focus already inside the pane.</em></sub>
+</div>
+
+### Why clicks never miss (`12 / 12` lab accuracy)
+
+- **Process-proven tab matching:** For ~0.1 seconds, Relay adds invisible markers to that exact process's console title, finds the tab carrying them, and restores the title ([`source/Locate.cs`](source/Locate.cs)). Duplicate titles and moving spinners never fool it.
+- **Split panes & renamed tabs:** When a title is renamed or split, Relay compares 8-character screen shingles in memory against each pane and picks only a clear winner (`>= 60%` match, `20-point` lead).
+- **Keyboard-ready focus:** Windows leaves focus stuck on the tab strip if an already-open tab is re-selected. [`source/Switch.cs`](source/Switch.cs) ensures the target pane—not the tab bar—receives your next keystroke.
+- **Hover freeze (`Order.Hold`):** While your cursor is over Relay, rows hold still so a finishing agent never shifts underneath you right before you click.
+
+---
+
+## What Makes Relay Different
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <h3>Zero New Harness</h3>
+      Keep using <b>Claude Code</b> and <b>Codex</b> exactly as you do today. Relay only reads the local session records and logs they already write on disk.
+    </td>
+    <td width="50%" valign="top">
+      <h3>Global Hotkey Jump</h3>
+      Press <code>Ctrl+Alt+N</code> from YouTube, Reels, or your browser to snap straight to the next waiting agent. Press again to cycle through the queue.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <h3>Now, Previous &amp; Pins</h3>
+      Expand any row for a zero-AI recap: <i>What happened</i>, <i>You asked</i>, and clickable links to localhost demos, PRs, and edited files. Closed sessions stay in <b>Previous</b> for 7 days—pin anything to the top or click <b>Continue in a terminal</b> to resume.
+    </td>
+    <td width="50%" valign="top">
+      <h3>Honest Progress Bars</h3>
+      Segmented RPG bars appear <i>only</i> when a session has an actual step list—or custom steps you set via right-click → <b>Track steps</b>. No fake loading spinners burning CPU.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <h3>170 KB · Zero Electron</h3>
+      One standalone <code>Relay.exe</code> built with the C# compiler already shipped inside Windows (.NET Framework 4.x). No installer, no admin rights, <b>0.3% idle CPU</b>.
+    </td>
+    <td width="50%" valign="top">
+      <h3>100% Local &amp; Private</h3>
+      No account, no API key, no telemetry, no background server, and <b>zero AI calls</b>. Everything stays in memory on your PC.
+    </td>
+  </tr>
+</table>
+
+---
+
+## Four Themes and a Compact Edge Strip
+
+Click the palette icon to switch between **Ember**, **Frost**, **Dusk**, and flat **Graphite**, toggle compact row density, larger text, or thicker progress bars, or collapse Relay into a slim edge strip while watching full-screen video.
+
+<div align="center">
+  <img src="previews/themes-showcase.png" alt="Relay built-in themes Ember, Frost, Dusk, and Graphite shown in compact strip and full panel modes" width="100%" />
+</div>
+
+Want your own colors? Drop a [`themes.json`](themes.json) next to `Relay.exe`—Relay watches the file and **hot-reloads changes every ~2 seconds** without restarting. See the [UI customization guide](UI-GUIDE.md).
+
+<details>
+<summary><b>View real live screenshots captured directly from <code>Relay.exe</code> on Windows</b></summary>
+<br />
+
+| Now, Expanded Details & Previous | Menus, Options & Appearance |
+| :---: | :---: |
+| <img src="previews/ember-now-details-previous.png" alt="Relay Ember theme Now, Details, and Previous tabs" width="100%" /> | <img src="previews/menu-options-appearance-small-rows.png" alt="Relay right-click menu, options, and appearance picker" width="100%" /> |
+
+| Compact Edge Strips (4 Built-in Themes) |
+| :---: |
+| <img src="previews/strips.png" alt="Relay compact strip across Ember, Frost, Dusk, and Graphite" width="100%" /> |
+
+| High Session Count (16 Open), Pinned Outputs & Waiting View |
+| :---: |
+| <img src="previews/many-pinned-empty-waiting.png" alt="Relay handling 16 open sessions and pinned links" width="100%" /> |
+
+</details>
+
+---
+
+## Quick Start
+
+Requires **Windows 10 or 11** (uses the .NET Framework 4.x already built into Windows).
+
+### Fastest (10 seconds)
+
+1. Download **`Relay.exe`** (170 KB) from the [**latest release**](https://github.com/ChinmayGit8765/relay/releases/latest).
+2. Double-click `Relay.exe`. *(Windows SmartScreen may prompt because the binary is unsigned: click **More info** → **Run anyway**.)*
+3. Drag Relay anywhere on your screen. Press **`Ctrl+Alt+R`** anytime to bring it back.
+
+> **Start with Windows:** Press `Win+R`, run `shell:startup`, and drop a shortcut to `Relay.exe` inside.
+
+### Build from source (zero external dependencies)
 
 ```cmd
-git clone https://github.com/ChinmayGit8765/relay
+git clone https://github.com/ChinmayGit8765/relay.git
 cd relay
 source\Build.cmd
 Relay.exe
 ```
 
-Relay opens on the right side of your screen. Drag it anywhere. **Ctrl+Alt+R** brings it back.
-To start it with Windows, put a shortcut to `Relay.exe` in `shell:startup`.
-
-## How it came to be
-
-Relay was built in one day, as an experiment in agents reviewing agents:
-
-1. **Codex** built the first version from a rough brief ("I run 5 Claude terminals plus Codex and I can't see what any of them are doing").
-2. **Claude Code** took it apart, wrote regression cases that failed on the received build, and rebuilt state detection and tab switching
-   (correct clicks went from 4 of 12 to 12 of 12, CPU at rest from 3.6% to 0.3%). See [FINDINGS.md](FINDINGS.md).
-3. **Codex** added the Path of Exile look, themes and progress bars (2.1).
-4. **Claude Code** added Now and Previous tabs, summaries, names and pins (2.2). See [Changes.md](Changes.md).
-
-The tests in `tests\` still carry those before and after results.
+If an older Relay is already running, right-click it and choose **Quit Relay** first.
 
 ---
 
-# Relay 2.2 manual
+## Built in One Day: Agents Reviewing Agents
 
-[What changed in 2.2](Changes.md). [What was wrong, with the proof](FINDINGS.md). [Change the look](UI-GUIDE.md).
+Relay started as a one-day experiment where **Codex** and **Claude Code** built, attacked, benchmarked, and rebuilt each other's work:
 
-Start `Relay.exe`. If an older Relay is running, quit it first: right-click it, then **Quit Relay**.
+1. **Codex (v1):** Built the initial prototype from a rough brief (*"I run 5 Claude terminals plus Codex and I can't see what any of them are doing"*).
+2. **Claude Code (v2.0):** Wrote failing regression tests and a real mouse-driven Windows Terminal desktop lab, then rebuilt state detection and tab switching from scratch.
+3. **Codex (v2.1):** Crafted the Path of Exile–style vector frames, cut gems, themes, and segmented progress bars—drawn 100% in WPF primitives with zero image assets.
+4. **Claude Code (v2.2):** Added **Now** and **Previous** tabs, zero-AI session recaps, pinned links/files, stable window positioning, and embedded themes.
 
-## Use it
+| Benchmark (verified in [`FINDINGS.md`](FINDINGS.md)) | Initial Build | Relay 2.2 |
+| :--- | :---: | :---: |
+| Real clicks landing on the exact tab &amp; split pane (`L01`–`L12`) | `4 / 12` | **`12 / 12`** |
+| 10 rapid switches between two busy tabs (`L08`) | `1–2 / 10` | **`10 / 10` (0.2 s median)** |
+| Automated state &amp; log regression rules (`R01`–`R21`) | `6 / 21` | **`21 / 21`** |
+| CPU at rest with real active sessions | `3.6%` | **`0.3%`** |
+| Window drift when toggling compact strip near screen edge (`U01`) | `+384 px` | **`0 px`** |
 
-| You want to | Do this |
-|---|---|
-| Go to the session that waits | Click the big line at the top, or press **Ctrl+Alt+N** from any app |
-| Go to the one after that | Press **Ctrl+Alt+N** again |
-| Go to any session | Click its row |
-| Use the keyboard | **Ctrl+Alt+R**, then the number on the row. Arrow keys and Enter also work |
-| Rename, hide, pick a tab, set steps, draft a ticket update or test the work | Right-click the row (keyboard: Shift+F10) |
-| See what happened in a session | Click the arrow on its row: what it waits for, what happened, what it made |
-| Find a closed session, a demo link or a file | Click **Previous** at the top |
-| Keep a link or a file | Click the pin next to it. It stays at the top of Previous |
-| Start a closed Claude session again | Previous, open the row, **Continue in a terminal** |
-| Change the look | Click the palette. More in the [UI guide](UI-GUIDE.md) |
-| Move Relay | Drag it from any place |
-| Make it small | Click the arrow at the top right |
+Full proof and raw test logs live in [`FINDINGS.md`](FINDINGS.md), [`Changes.md`](Changes.md), and [`ARCHITECTURE.md`](ARCHITECTURE.md).
 
-## What a row says
+---
 
-| Sign | Words | Meaning |
-|---|---|---|
-| Amber diamond | Needs you, Needs permission | Claude reports that it waits for you |
-| Red cross | Failed | The session reported a failure |
-| Green check | Reply ready | A turn ended and you have not looked yet. It does not mean the work is right |
-| Amber question mark | Quiet, check it. Tool open, check it | Codex wrote nothing for 6 minutes. It can be a long job or an approval prompt |
-| Blue bars | Working | A turn is in progress. A progress bar shows only when the session has a real step list |
-| Grey dash | Idle, Stopped | Nothing to do |
+## Controls and State Guide
 
-The time is how long the session has been in that state. A reply counts as read when you open it from
-Relay, or when its Claude tab is in front and you use the PC. A Codex chat counts as read only when you open it from Relay.
+### Everyday Controls
 
-## What it reads and writes
+| Goal | Action |
+| :--- | :--- |
+| Jump to the next waiting session from any app | Press **`Ctrl+Alt+N`** (press again to cycle), or click the headline |
+| Jump to any specific session | Click its row |
+| Keyboard-only switching | Press **`Ctrl+Alt+R`**, then the row number (`1`–`9`), or arrow keys + `Enter` |
+| Rename, hide, track steps, pick a tab, draft a ticket update, or test the work | Right-click the row (or `Shift+F10`) |
+| Read what happened &amp; grab links/files | Click the chevron (`⌄`) on any row |
+| Browse closed sessions (last 7 days) &amp; pinned links | Switch to the **Previous** tab; click the pin icon to keep any link/file at the top |
+| Resume a closed Claude Code session | **Previous** → expand row → **Continue in a terminal** |
+| Collapse to compact edge strip | Click the chevron (`⌃`) at the top right |
+| Switch themes or row sizing | Click the palette icon ([`UI-GUIDE.md`](UI-GUIDE.md)) |
+| Move Relay | Drag it from anywhere on the widget |
 
-- Reads: the Claude session records, the Codex title index, and the end of the Claude and Codex logs on this PC.
-  The summaries come from text that is already in those logs. No AI call is made. Contents stay in memory.
-- For one click it can add invisible characters to a terminal title for about 0.1 second. It puts the title back.
-- For a split pane or a renamed tab it compares the text on the screen, in memory only.
-- Writes: `%LOCALAPPDATA%\RelayWidget\view.txt` (position), `names.txt` (your labels) and `seen.txt` (ids of replies you have read). It also writes `appearance.txt` (look), `checklists.txt` (steps you set) and `pins.txt` (links and files you pin).
-- Sends nothing to any server. Needs no admin rights.
+### What Each Gem Means
 
-## Limits that remain
+| Gem | Status | Meaning |
+| :--- | :--- | :--- |
+| **Amber diamond** | `Needs you`, `Needs permission` | Claude Code is blocked waiting for your approval or reply |
+| **Red cross** | `Failed` | The session reported an error or failed command |
+| **Green check** | `Reply ready` | A turn finished and you have not read it yet |
+| **Amber question mark** | `Quiet, check it`, `Tool open, check it` | Codex produced no output for 6+ minutes (long job or hidden approval prompt) |
+| **Blue bars** | `Working` | A turn is actively running; segmented bar shows when a real step list exists |
+| **Grey dash** | `Idle`, `Stopped` | Nothing waiting |
 
-Codex approvals can be invisible. A frontmost Codex window does not confirm the intended conversation opened. Elevated terminals and two monitors with different scale are not tested. A summary is only as good as the last text in the log. Provider file formats can change.
+> The timestamp shows how long a session has stayed in its current state. Claude replies automatically mark as read when opened from Relay—or when you bring that tab to the front while active on your PC. Codex chats mark as read when opened from Relay.
 
-## Build and test
+---
 
-- `source\Build.cmd` builds `Relay.exe` with the compiler that Windows already has.
-- `tests\Run-Tests.ps1` runs the rules. The optional `-Before` mode requires the original Git repository and tag.
-- `tests\Run-Lab.ps1` is the real desktop test. It moves your mouse for about two minutes. `-Ui` runs the window checks, about one minute.
+<details>
+<summary><b>Privacy: What Relay reads and writes on your PC</b></summary>
+<br />
 
-## Licence
+- **Reads:** Local Claude session records, the Codex title index, and the tail of Claude and Codex logs on disk. Summaries are extracted directly from text already in those logs—no AI call is made, and log contents stay strictly in memory.
+- **Tab identification:** During a click, Relay may briefly add invisible characters to a target terminal title (~0.1 s) and immediately restore it, or compare console text against panes in memory only.
+- **Writes:** Small local state files in `%LOCALAPPDATA%\RelayWidget\`:
+  - `view.txt` (window position)
+  - `names.txt` (your custom labels, preserved across `/clear` and closing)
+  - `seen.txt` (IDs of replies you have read)
+  - `appearance.txt` (theme and sizing)
+  - `checklists.txt` (manual steps you track)
+  - `pins.txt` (pinned links and files)
+- **Network:** Zero outbound traffic. Sends nothing to any server. Needs no admin rights.
+
+</details>
+
+<details>
+<summary><b>Known limits</b></summary>
+<br />
+
+- Codex approval prompts are not written to Codex logs, so `Tool open, check it` after 6 quiet minutes is the best available indicator.
+- Bringing the Codex desktop window forward does not guarantee which individual chat inside it is active.
+- Elevated (Administrator) terminals and multi-monitor setups with mixed DPI scaling are not yet tested.
+- Summaries reflect the latest text written to the local log; upstream provider log formats may change over time (parser lives cleanly in [`source/Sessions.cs`](source/Sessions.cs) and [`source/Recall.cs`](source/Recall.cs)).
+
+</details>
+
+<details>
+<summary><b>Build &amp; test commands</b></summary>
+<br />
+
+- `source\Build.cmd` — compiles `Relay.exe` using the C# 5 compiler built into Windows.
+- `tests\Run-Tests.ps1` — runs all automated regression, progress, theme-contrast, and recap tests (`-Before` compares against the original `received` git tag).
+- `tests\Run-Lab.ps1` — real desktop verification that moves the mouse across live Windows Terminal windows (~2 minutes; `-Ui` runs window/theme checks for ~1 minute).
+
+</details>
+
+---
+
+## License
 
 MIT. See [LICENSE](LICENSE).
