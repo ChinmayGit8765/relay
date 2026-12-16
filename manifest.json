@@ -1,0 +1,382 @@
+﻿{
+    "files":  [
+                  {
+                      "file":  "source/Appearance.cs",
+                      "lines":  101
+                  },
+                  {
+                      "file":  "source/Artwork.cs",
+                      "lines":  162
+                  },
+                  {
+                      "file":  "source/Face.cs",
+                      "lines":  214
+                  },
+                  {
+                      "file":  "source/Locate.cs",
+                      "lines":  207
+                  },
+                  {
+                      "file":  "source/Look.cs",
+                      "lines":  50
+                  },
+                  {
+                      "file":  "source/Order.cs",
+                      "lines":  78
+                  },
+                  {
+                      "file":  "source/Past.cs",
+                      "lines":  125
+                  },
+                  {
+                      "file":  "source/Place.cs",
+                      "lines":  60
+                  },
+                  {
+                      "file":  "source/Progress.cs",
+                      "lines":  135
+                  },
+                  {
+                      "file":  "source/Recall.cs",
+                      "lines":  269
+                  },
+                  {
+                      "file":  "source/Relay.cs",
+                      "lines":  406
+                  },
+                  {
+                      "file":  "source/Sessions.cs",
+                      "lines":  328
+                  },
+                  {
+                      "file":  "source/Switch.cs",
+                      "lines":  177
+                  },
+                  {
+                      "file":  "tests/AppearanceChecks.cs",
+                      "lines":  40
+                  },
+                  {
+                      "file":  "tests/FakeClaude.cs",
+                      "lines":  25
+                  },
+                  {
+                      "file":  "tests/Lab.cs",
+                      "lines":  228
+                  },
+                  {
+                      "file":  "tests/LabUi.cs",
+                      "lines":  118
+                  },
+                  {
+                      "file":  "tests/Regressions.cs",
+                      "lines":  246
+                  },
+                  {
+                      "file":  "tests/Stories.cs",
+                      "lines":  148
+                  }
+              ],
+    "cases":  [
+                  {
+                      "id":  "R01",
+                      "kind":  "FIXED",
+                      "claim":  "A busy title matches after its glyph changes"
+                  },
+                  {
+                      "id":  "R02",
+                      "kind":  "FIXED",
+                      "claim":  "A remembered target keeps its identity when its title changes"
+                  },
+                  {
+                      "id":  "R03",
+                      "kind":  "FIXED",
+                      "claim":  "A turn that starts and ends between two polls shows as ready"
+                  },
+                  {
+                      "id":  "R04",
+                      "kind":  "FIXED",
+                      "claim":  "A reply that ended before Relay opened shows as ready"
+                  },
+                  {
+                      "id":  "R05",
+                      "kind":  "FIXED",
+                      "claim":  "A half-written record keeps the row and shows no warning"
+                  },
+                  {
+                      "id":  "R06",
+                      "kind":  "FIXED",
+                      "claim":  "Two terminals on the same conversation give two rows"
+                  },
+                  {
+                      "id":  "R07",
+                      "kind":  "GUARD",
+                      "claim":  "A dead process never shows"
+                  },
+                  {
+                      "id":  "R08",
+                      "kind":  "GUARD",
+                      "claim":  "/clear does not invent a ready reply"
+                  },
+                  {
+                      "id":  "R09",
+                      "kind":  "GUARD",
+                      "claim":  "New session is idle, waiting needs you, busy then idle is ready"
+                  },
+                  {
+                      "id":  "R10",
+                      "kind":  "FIXED",
+                      "claim":  "A long turn shows as working from its real start"
+                  },
+                  {
+                      "id":  "R11",
+                      "kind":  "FIXED",
+                      "claim":  "New work after a reply is not hidden by a large burst"
+                  },
+                  {
+                      "id":  "R12",
+                      "kind":  "FIXED",
+                      "claim":  "A live chat with an old file time stays on the list"
+                  },
+                  {
+                      "id":  "R13",
+                      "kind":  "FIXED",
+                      "claim":  "A silent Codex job stays on the list"
+                  },
+                  {
+                      "id":  "R14",
+                      "kind":  "FIXED",
+                      "claim":  "An interrupted Codex turn shows for 25 minutes"
+                  },
+                  {
+                      "id":  "R15",
+                      "kind":  "FIXED",
+                      "claim":  "Codex system threads do not show as your chats"
+                  },
+                  {
+                      "id":  "R16",
+                      "kind":  "FIXED",
+                      "claim":  "A hidden row stays hidden while its work continues"
+                  },
+                  {
+                      "id":  "R17",
+                      "kind":  "FIXED",
+                      "claim":  "A Codex error event shows as failed"
+                  },
+                  {
+                      "id":  "R18",
+                      "kind":  "GUARD",
+                      "claim":  "Start, completion, interruption, and no invented completion"
+                  },
+                  {
+                      "id":  "R19",
+                      "kind":  "GUARD",
+                      "claim":  "A turn end split across two writes is not lost"
+                  },
+                  {
+                      "id":  "R20",
+                      "kind":  "GUARD",
+                      "claim":  "Subagents, old chats and bad ids stay out"
+                  },
+                  {
+                      "id":  "R21",
+                      "kind":  "FIXED",
+                      "claim":  "The program asks Windows for sharp text on every monitor"
+                  },
+                  {
+                      "id":  "N01",
+                      "kind":  "FIXED",
+                      "claim":  "A row that ends does not move the rows under the pointer"
+                  },
+                  {
+                      "id":  "N02",
+                      "kind":  "FIXED",
+                      "claim":  "Next visits each waiting session, then starts again"
+                  },
+                  {
+                      "id":  "N03",
+                      "kind":  "GUARD",
+                      "claim":  "Order is waiting, ready, quiet, working, idle"
+                  },
+                  {
+                      "id":  "N04",
+                      "kind":  "FIXED",
+                      "claim":  "A reply you read in its own terminal is no longer announced"
+                  },
+                  {
+                      "id":  "N05",
+                      "kind":  "GUARD",
+                      "claim":  "A reply is not read when you are away, or when two sessions share the title"
+                  },
+                  {
+                      "id":  "N06",
+                      "kind":  "FIXED",
+                      "claim":  "A label survives /clear in the same terminal"
+                  },
+                  {
+                      "id":  "N07",
+                      "kind":  "GUARD",
+                      "claim":  "Screen text picks a clear winner or nobody"
+                  },
+                  {
+                      "id":  "N10",
+                      "kind":  "FIXED",
+                      "claim":  "The same screen matches after a split changes the line breaks"
+                  },
+                  {
+                      "id":  "N11",
+                      "kind":  "FIXED",
+                      "claim":  "A Codex error that recovers goes back to working from the same start"
+                  },
+                  {
+                      "id":  "N12",
+                      "kind":  "FIXED",
+                      "claim":  "One damaged Codex log does not hide the other chats"
+                  },
+                  {
+                      "id":  "N13",
+                      "kind":  "FIXED",
+                      "claim":  "The newest 60 labels are kept"
+                  },
+                  {
+                      "id":  "N14",
+                      "kind":  "FIXED",
+                      "claim":  "The headline counts a failure together with a question"
+                  },
+                  {
+                      "id":  "N08",
+                      "kind":  "GUARD",
+                      "claim":  "A title match needs exactly one tab"
+                  },
+                  {
+                      "id":  "N09",
+                      "kind":  "FIXED",
+                      "claim":  "Every row says its state, age, app and place to a screen reader"
+                  },
+                  {
+                      "id":  "P01",
+                      "kind":  "NEW",
+                      "claim":  "Codex plan reads status counts, preserves them during work and resets on the next turn"
+                  },
+                  {
+                      "id":  "P02",
+                      "kind":  "NEW",
+                      "claim":  "Claude counts task files, ignores deleted steps and rejects malformed data"
+                  },
+                  {
+                      "id":  "P03",
+                      "kind":  "NEW",
+                      "claim":  "No plan is inferred from a regular activity event"
+                  },
+                  {
+                      "id":  "P04",
+                      "kind":  "NEW",
+                      "claim":  "Reject broken palettes"
+                  },
+                  {
+                      "id":  "P05",
+                      "kind":  "NEW",
+                      "claim":  "A partial plan stays partial on a ready reply"
+                  },
+                  {
+                      "id":  "P06",
+                      "kind":  "NEW",
+                      "claim":  "All theme buttons, sizing, step validation, increment and automatic reset"
+                  },
+                  {
+                      "id":  "H01",
+                      "kind":  "NEW",
+                      "claim":  "The recap that Claude wrote is used until a newer reply exists"
+                  },
+                  {
+                      "id":  "H02",
+                      "kind":  "NEW",
+                      "claim":  "Links are found and named by what they are"
+                  },
+                  {
+                      "id":  "H03",
+                      "kind":  "NEW",
+                      "claim":  "Only files that still exist are listed, and no scratch files"
+                  },
+                  {
+                      "id":  "H04",
+                      "kind":  "FIXED",
+                      "claim":  "Previous shows closed sessions only, newest first, without program runs"
+                  },
+                  {
+                      "id":  "H05",
+                      "kind":  "NEW",
+                      "claim":  "New lines are added, a half line waits, and a shorter file is read again"
+                  },
+                  {
+                      "id":  "H06",
+                      "kind":  "NEW",
+                      "claim":  "A reply that is 3 MB back in the log is found"
+                  },
+                  {
+                      "id":  "H07",
+                      "kind":  "NEW",
+                      "claim":  "A waiting row says what it waits for, and stops when you answer"
+                  },
+                  {
+                      "id":  "H08",
+                      "kind":  "NEW",
+                      "claim":  "Codex chats give their last message and changed files, and helper threads stay out"
+                  },
+                  {
+                      "id":  "H09",
+                      "kind":  "GUARD",
+                      "claim":  "Odd records and locked or missing logs do not stop the list"
+                  },
+                  {
+                      "id":  "N20",
+                      "kind":  "NEW",
+                      "claim":  "Names are Project · Objective, and only weak names are replaced"
+                  },
+                  {
+                      "id":  "N21",
+                      "kind":  "NEW",
+                      "claim":  "The project comes from the folder, or from the files that the session edits"
+                  },
+                  {
+                      "id":  "N22",
+                      "kind":  "FIXED",
+                      "claim":  "Your own name wins, also after the session closes"
+                  },
+                  {
+                      "id":  "N23",
+                      "kind":  "NEW",
+                      "claim":  "Tickets from four trackers are known, and look-alikes are not"
+                  },
+                  {
+                      "id":  "N24",
+                      "kind":  "FIXED",
+                      "claim":  "A finished task list does not show on new work"
+                  },
+                  {
+                      "id":  "A01",
+                      "kind":  "NEW",
+                      "claim":  "Continue builds one safe command, and a bad id is refused"
+                  },
+                  {
+                      "id":  "A02",
+                      "kind":  "NEW",
+                      "claim":  "A file that can run is shown in its folder, never started"
+                  },
+                  {
+                      "id":  "W01",
+                      "kind":  "FIXED",
+                      "claim":  "The window returns to its place after it opens near an edge"
+                  },
+                  {
+                      "id":  "T01",
+                      "kind":  "FIXED",
+                      "claim":  "Four themes with no file, a broken file keeps them, and a repaired file loads"
+                  },
+                  {
+                      "id":  "T02",
+                      "kind":  "GUARD",
+                      "claim":  "Text in each theme has a contrast of 4.5 or more, also under the pointer"
+                  }
+              ]
+}

@@ -1,0 +1,38 @@
+FAIL R01 FIXED  A busy title matches after its glyph changes
+         FIXED: the glyph list missed ◐ ◑, which Claude 2.1.348 uses. Any leading symbol is dropped now.
+FAIL R02 FIXED  A remembered target keeps its identity when its title changes
+         FIXED: the memory key held the title and its moving glyph. It holds the UI Automation id now.
+FAIL R03 FIXED  A turn that starts and ends between two polls shows as ready
+         FIXED: a newer idle time proves a finished turn, even when no poll saw it busy.
+FAIL R04 FIXED  A reply that ended before Relay opened shows as ready
+         FIXED: first sight compares the idle time with the session start.
+FAIL R05 FIXED  A half-written record keeps the row and shows no warning
+         FIXED: the last good row stays. A warning needs three bad reads in a row.
+FAIL R06 FIXED  Two terminals on the same conversation give two rows
+         FIXED: a Claude row is keyed by its process, not by the session id.
+PASS R07 GUARD  A dead process never shows
+PASS R08 GUARD  /clear does not invent a ready reply
+PASS R09 GUARD  New session is idle, waiting needs you, busy then idle is ready
+FAIL R10 FIXED  A long turn shows as working from its real start
+         FIXED: Relay looks back up to 16 MB for the turn start. Real turns on this PC reach 2 MB; the old limit was 192 KB.
+FAIL R11 FIXED  New work after a reply is not hidden by a large burst
+         FIXED: the log is read forward from the last known line, so no record is skipped.
+FAIL R12 FIXED  A live chat with an old file time stays on the list
+         FIXED: the last record gives the time. Windows was up to 26 minutes late on real open logs.
+FAIL R13 FIXED  A silent Codex job stays on the list
+         FIXED: it vanished after 6 minutes. It now shows as quiet for an hour, above working rows.
+FAIL R14 FIXED  An interrupted Codex turn shows for 25 minutes
+         FIXED: the list filter dropped stopped work at once.
+FAIL R15 FIXED  Codex system threads do not show as your chats
+         FIXED: only threads with source 'user', or none, are listed.
+FAIL R16 FIXED  A hidden row stays hidden while its work continues
+         FIXED: without a turn start in view, each event made a new stamp and the row came back.
+FAIL R17 FIXED  A Codex error event shows as failed
+         FIXED: the event was ignored. The event name is an assumption: no log on this PC holds one.
+PASS R18 GUARD  Start, completion, interruption, and no invented completion
+PASS R19 GUARD  A turn end split across two writes is not lost
+PASS R20 GUARD  Subagents, old chats and bad ids stay out
+FAIL R21 FIXED  The program asks Windows for sharp text on every monitor
+         FIXED: the file had no manifest, so Windows stretched a bitmap on a second scale.
+
+15 FAILED, 6 passed

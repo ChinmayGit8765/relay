@@ -1,0 +1,97 @@
+PASS R01 FIXED  A busy title matches after its glyph changes
+         FIXED: the glyph list missed ◐ ◑, which Claude 2.1.348 uses. Any leading symbol is dropped now.
+PASS R02 FIXED  A remembered target keeps its identity when its title changes
+         FIXED: the memory key held the title and its moving glyph. It holds the UI Automation id now.
+PASS R03 FIXED  A turn that starts and ends between two polls shows as ready
+         FIXED: a newer idle time proves a finished turn, even when no poll saw it busy.
+PASS R04 FIXED  A reply that ended before Relay opened shows as ready
+         FIXED: first sight compares the idle time with the session start.
+PASS R05 FIXED  A half-written record keeps the row and shows no warning
+         FIXED: the last good row stays. A warning needs three bad reads in a row.
+PASS R06 FIXED  Two terminals on the same conversation give two rows
+         FIXED: a Claude row is keyed by its process, not by the session id.
+PASS R07 GUARD  A dead process never shows
+PASS R08 GUARD  /clear does not invent a ready reply
+PASS R09 GUARD  New session is idle, waiting needs you, busy then idle is ready
+PASS R10 FIXED  A long turn shows as working from its real start
+         FIXED: Relay looks back up to 16 MB for the turn start. Real turns on this PC reach 2 MB; the old limit was 192 KB.
+PASS R11 FIXED  New work after a reply is not hidden by a large burst
+         FIXED: the log is read forward from the last known line, so no record is skipped.
+PASS R12 FIXED  A live chat with an old file time stays on the list
+         FIXED: the last record gives the time. Windows was up to 26 minutes late on real open logs.
+PASS R13 FIXED  A silent Codex job stays on the list
+         FIXED: it vanished after 6 minutes. It now shows as quiet for an hour, above working rows.
+PASS R14 FIXED  An interrupted Codex turn shows for 25 minutes
+         FIXED: the list filter dropped stopped work at once.
+PASS R15 FIXED  Codex system threads do not show as your chats
+         FIXED: only threads with source 'user', or none, are listed.
+PASS R16 FIXED  A hidden row stays hidden while its work continues
+         FIXED: without a turn start in view, each event made a new stamp and the row came back.
+PASS R17 FIXED  A Codex error event shows as failed
+         FIXED: the event was ignored. The event name is an assumption: no log on this PC holds one.
+PASS R18 GUARD  Start, completion, interruption, and no invented completion
+PASS R19 GUARD  A turn end split across two writes is not lost
+PASS R20 GUARD  Subagents, old chats and bad ids stay out
+PASS R21 FIXED  The program asks Windows for sharp text on every monitor
+         FIXED: the file had no manifest, so Windows stretched a bitmap on a second scale.
+PASS N01 FIXED  A row that ends does not move the rows under the pointer
+         FIXED: an ended row keeps its place, dimmed, until the pointer leaves. Before, the rows below moved up.
+PASS N02 FIXED  Next visits each waiting session, then starts again
+         FIXED: a second click on the summary opened the same session again.
+PASS N03 GUARD  Order is waiting, ready, quiet, working, idle
+PASS N04 FIXED  A reply you read in its own terminal is no longer announced
+         FIXED: only a click in Relay counted as read. Front tab plus keyboard or mouse use counts now.
+PASS N05 GUARD  A reply is not read when you are away, or when two sessions share the title
+PASS N06 FIXED  A label survives /clear in the same terminal
+         FIXED: labels use the process key, and they are saved to disk.
+PASS N07 GUARD  Screen text picks a clear winner or nobody
+PASS N10 FIXED  The same screen matches after a split changes the line breaks
+         FIXED: the first version compared whole lines and lost split panes in the desktop test.
+PASS N11 FIXED  A Codex error that recovers goes back to working from the same start
+         FIXED after review: an error stayed red until the turn ended, also when Codex tried again and went on.
+PASS N12 FIXED  One damaged Codex log does not hide the other chats
+         FIXED after review: one bad record stopped the read of every chat after it.
+PASS N13 FIXED  The newest 60 labels are kept
+         FIXED after review: the old code could drop the label that you just typed.
+PASS N14 FIXED  The headline counts a failure together with a question
+         FIXED after review: with one question and one failure it said 1 needs you.
+PASS N08 GUARD  A title match needs exactly one tab
+PASS N09 FIXED  Every row says its state, age, app and place to a screen reader
+         FIXED: two sessions with one name sounded the same.
+PASS P01 NEW  Codex plan reads status counts, preserves them during work and resets on the next turn
+PASS P02 NEW  Claude counts task files, ignores deleted steps and rejects malformed data
+PASS P03 NEW  No plan is inferred from a regular activity event
+PASS P04 NEW  Reject broken palettes
+PASS P05 NEW  A partial plan stays partial on a ready reply
+PASS P06 NEW  All theme buttons, sizing, step validation, increment and automatic reset
+PASS H01 NEW  The recap that Claude wrote is used until a newer reply exists
+         2.1 had no summary at all.
+PASS H02 NEW  Links are found and named by what they are
+         2.1 kept no link.
+PASS H03 NEW  Only files that still exist are listed, and no scratch files
+PASS H04 FIXED  Previous shows closed sessions only, newest first, without program runs
+         FIXED: the 2.1 drop-down put old Codex rows between the live rows, sorted them again, and never showed Claude.
+PASS H05 NEW  New lines are added, a half line waits, and a shorter file is read again
+PASS H06 NEW  A reply that is 3 MB back in the log is found
+PASS H07 NEW  A waiting row says what it waits for, and stops when you answer
+         2.1 said only Needs you.
+PASS H08 NEW  Codex chats give their last message and changed files, and helper threads stay out
+PASS H09 GUARD  Odd records and locked or missing logs do not stop the list
+PASS N20 NEW  Names are Project · Objective, and only weak names are replaced
+PASS N21 NEW  The project comes from the folder, or from the files that the session edits
+         Every real session here starts in the home folder, so the folder alone gives no project.
+PASS N22 FIXED  Your own name wins, also after the session closes
+         FIXED: a Claude name was lost when its terminal closed.
+PASS N23 NEW  Tickets from four trackers are known, and look-alikes are not
+         2.1 offered a ticket draft for every session.
+PASS N24 FIXED  A finished task list does not show on new work
+         FIXED: an old 6 / 6 stayed on the row during the next task.
+PASS A01 NEW  Continue builds one safe command, and a bad id is refused
+PASS A02 NEW  A file that can run is shown in its folder, never started
+PASS W01 FIXED  The window returns to its place after it opens near an edge
+         FIXED: opening moved the window up, and closing did not move it back.
+PASS T01 FIXED  Four themes with no file, a broken file keeps them, and a repaired file loads
+         FIXED: without the file there was one theme and an error. A broken file was read again every 2 seconds.
+PASS T02 GUARD  Text in each theme has a contrast of 4.5 or more, also under the pointer
+
+ALL PASS (60)

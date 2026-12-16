@@ -1,0 +1,15 @@
+FAIL L01  Duplicate name, idle tab  [unknown pane]
+PASS L02  Duplicate name, busy tab with a moving glyph  [737 ms]
+FAIL L03  Tab that the person renamed  [Relay asked the person to choose, in front: Relay (the widget)]
+PASS L04  Left half of a split tab  [743 ms]
+FAIL L05  Right half of a split tab  [Relay asked the person to choose, in front: Relay (the widget)]
+FAIL L06  Back to the left half  [unknown pane]
+PASS L07  Minimised second window  [717 ms]
+FAIL L08  Ten clicks between two busy tabs  [1/10, middle 697 ms, slowest 697 ms, unknown pane; Relay asked the person to choose, unknown pane]
+FAIL L09  Renamed tab again  [Relay asked the person to choose, in front: Relay (the widget)]
+PASS L10  Every tab title is back as it was
+FAIL L11  Tabs changed position  [unknown pane]
+FAIL L12  A row above ends while the pointer rests on a row  [in front: Relay (the widget)]
+SKIP L13 to L21  the received build has no next key and no separate profile
+
+4 passed, 8 failed

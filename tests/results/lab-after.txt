@@ -1,0 +1,42 @@
+PASS L01  Duplicate name, idle tab  [303 ms]
+         FIXED: an invisible mark in the title proves the tab. Two equal names no longer matter.
+PASS L02  Duplicate name, busy tab with a moving glyph  [493 ms]
+         GUARD: the received build passed this one.
+PASS L03  Tab that the person renamed  [1165 ms]
+         FIXED: the text on the screen finds a tab whose title the person changed.
+PASS L04  Left half of a split tab  [353 ms]
+         GUARD: the received build passed this one.
+PASS L05  Right half of a split tab  [1393 ms]
+         FIXED: each half of a split tab is compared and gets keyboard focus.
+PASS L06  Back to the left half  [1405 ms]
+         FIXED: same as L05, in the other direction.
+PASS L07  Minimised second window  [314 ms]
+         GUARD: the received build passed this one.
+PASS L08  Ten clicks between two busy tabs  [10/10, middle 210 ms, slowest 429 ms]
+         FIXED: the tab is known by its own id, not by a title that moves. An open tab is not selected again.
+PASS L09  Renamed tab again  [249 ms]
+         FIXED: the tab that the screen check found is remembered.
+PASS L10  Every tab title is back as it was
+         GUARD: the mark is removed again.
+PASS L11  Tabs changed position  [287 ms]
+         FIXED: the tab id does not change when its position changes.
+PASS L12  A row above ends while the pointer rests on a row
+         FIXED: rows keep their place while the pointer is on the list.
+PASS L13  Ctrl+Alt+N visits every waiting session once  [right > far > far2 > renamed > left]
+         NEW: Ctrl+Alt+N. The received build has no such key.
+PASS L14  A finished turn shows as ready, and a click marks it read  [ready True, read True]
+         GUARD: not run on the received build.
+PASS L15  At rest Relay uses under 2 percent of one core  [0.4 percent, 180 MB]
+         FIXED: no animation at rest. Measured on the real sessions: 3.6 percent before, 0.3 after.
+PASS L17  Session name that differs from its tab title  [206 ms]
+         GUARD: not run on the received build.
+PASS L19  A wrong tab picked by hand is corrected by the next click  [picked wrong tab True, 452 ms]
+         FIXED after review: a choice made by hand is checked on each click.
+PASS L20  Relay is still running after every step
+         GUARD: not run on the received build.
+PASS L21  A reply that was read stays read after Relay restarts
+         FIXED after review: read replies are saved.
+PASS L18  Two quick clicks: the second one wins  [3/3]
+         FIXED after review: one search at a time, and a newer click stops an older one.
+
+20 passed, 0 failed

@@ -1,0 +1,21 @@
+PASS U01  A strip near the bottom edge is back in its place after three openings  [before 1402,986 459x114, after 1402,986 459x114]
+         FIXED: one resting place, and place and size change in one call.
+PASS U02  The open list keeps the right edge and stays on the screen  [strip 1402,986 459x114, list 1226,659 636x469]
+         GUARD: 2.1 passed this one.
+PASS U04  The Previous button stays under the pointer when its list opens  [moved 0 px down]
+         FIXED: Previous is a tab at a fixed place. It was a link at the bottom that moved away.
+PASS U10  Previous shows the closed sessions of both apps, and no live row
+         NEW: closed Claude and Codex sessions, with a recap.
+PASS U08  A pinned link is still there after Relay restarts
+         NEW: pins are saved.
+PASS U09  Continue starts claude --resume with the right session in the right folder
+         NEW: tested with a stand-in, not with a real session.
+SKIP U03 and U07  the screen is locked, so there is no mouse and no keyboard focus
+PASS U05  With a session at work Relay uses under 1 percent of one core  [0.7 percent, 149 MB]
+         FIXED: no moving stripes. Nothing moves when nothing changes.
+PASS U06  Relay has its four themes when themes.json is not next to it  [4 themes]
+         FIXED: the themes are inside the program.
+PASS U11  Relay is still running after every step
+         GUARD
+
+9 passed, 0 failed

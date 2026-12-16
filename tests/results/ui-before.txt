@@ -1,0 +1,9 @@
+FAIL U01  A strip near the bottom edge is back in its place after three openings  [before 1403,986 459x114, after 1403,602 459x114]
+PASS U02  The open list keeps the right edge and stays on the screen  [strip 1403,986 459x114, list 1262,602 600x526]
+FAIL U04  The Previous button stays under the pointer when its list opens  [moved 448 px down]
+FAIL U03  After a theme change the keyboard is still on that theme  [focus on Ember]
+FAIL U07  A drag that starts on a row moves Relay and opens nothing  [moved 0,0 of -105,75, opened 0]
+FAIL U05  With a session at work Relay uses under 1 percent of one core  [3.3 percent, 178 MB]
+FAIL U06  Relay has its four themes when themes.json is not next to it  [1 themes]
+
+1 passed, 6 failed
