@@ -31,28 +31,28 @@
 
 You spin up Claude Code on a Minecraft lava shader bug, a late-night ramen scraper, a VST stereo chorus fix, and a porch raccoon detector—then go scroll Reels or watch YouTube while they cook.
 
-Without Relay, you nervously `Alt+Tab` every 20 seconds to see if an agent finished or froze on a permission prompt. **With Relay**, a carved-metal HUD sits quietly on the edge of your Windows screen. The second an agent needs permission or finishes a reply, its gem lights up—**and one click snaps you straight into that exact terminal tab and split pane.**
+Without Relay, you nervously `Alt+Tab` every 20 seconds to see if an agent finished or froze on a permission prompt. **With Relay**, a carved-metal HUD sits quietly on the edge of your Windows screen. The second an agent needs permission or finishes a reply, its gem lights up—**and one click brings up that session's terminal tab and split pane.**
 
 <div align="center">
   <img src="previews/demo-reels-sidebar.gif" alt="Scrolling Reels on desktop while Relay tracks Claude Code and Codex tasks on the side and teleports to the waiting terminal in one click" width="100%" />
-  <sub><em>Keep watching Reels or YouTube. When an agent hits a prompt or finishes, click its row in Relay to jump straight into the focused split pane.</em></sub>
+  <sub><em>Illustration (mock-up), not a screen recording. Keep watching Reels or YouTube. When an agent hits a prompt or finishes, click its row in Relay to jump straight into the focused split pane.</em></sub>
 </div>
 
 ---
 
 ## Drowning in 16 Terminals? Teleport in One Click.
 
-Running a dozen identical Windows Terminal windows, renamed tabs, moving spinner icons (`◐ ◑`), and split panes? Relay turns terminal chaos into a calm, ordered list—and **proves** which pane owns each session instead of guessing from titles.
+Running a dozen identical Windows Terminal windows, renamed tabs, moving spinner icons (`◐ ◑`), and split panes? Relay turns terminal chaos into a calm, ordered list—and tries to **prove** which pane owns each session instead of guessing from titles. When it cannot prove it, it asks you to choose the tab.
 
 <div align="center">
   <img src="previews/demo-terminal-chaos.gif" alt="Jumping directly from Relay into buried Windows Terminal windows, renamed tabs, and split panes via mouse click and Ctrl+Alt+N" width="100%" />
-  <sub><em>Click any row—or hit <code>Ctrl+Alt+N</code> from any app—to cycle straight through waiting sessions in 0.2 seconds with keyboard focus already inside the pane.</em></sub>
+  <sub><em>Illustration (mock-up), not a screen recording. Click any row—or hit <code>Ctrl+Alt+N</code> from any app—to cycle straight through waiting sessions in 0.2 seconds with keyboard focus already inside the pane.</em></sub>
 </div>
 
-### Why clicks never miss (`12 / 12` lab accuracy)
+### How clicks find the right pane (`12 / 12` in the desktop lab)
 
-- **Process-proven tab matching:** For ~0.1 seconds, Relay adds invisible markers to that exact process's console title, finds the tab carrying them, and restores the title ([`source/Locate.cs`](source/Locate.cs)). Duplicate titles and moving spinners never fool it.
-- **Split panes & renamed tabs:** When a title is renamed or split, Relay compares 8-character screen shingles in memory against each pane and picks only a clear winner (`>= 60%` match, `20-point` lead).
+- **Process-proven tab matching:** For ~0.1 seconds, Relay adds invisible markers to that exact process's console title, finds the tab carrying them, and restores the title ([`source/Locate.cs`](source/Locate.cs)). In the lab, duplicate titles and moving spinners did not fool it.
+- **Split panes & renamed tabs:** When a title is renamed or split, Relay compares 8-character screen shingles in memory against each pane and picks only a clear winner (`>= 60%` match, `20-point` lead). With no clear winner, Relay asks you to choose the tab.
 - **Keyboard-ready focus:** Windows leaves focus stuck on the tab strip if an already-open tab is re-selected. [`source/Switch.cs`](source/Switch.cs) ensures the target pane—not the tab bar—receives your next keystroke.
 - **Hover freeze (`Order.Hold`):** While your cursor is over Relay, rows hold still so a finishing agent never shifts underneath you right before you click.
 
@@ -88,7 +88,7 @@ Running a dozen identical Windows Terminal windows, renamed tabs, moving spinner
     </td>
     <td width="50%" valign="top">
       <h3>100% Local &amp; Private</h3>
-      No account, no API key, no telemetry, no background server, and <b>zero AI calls</b>. Everything stays in memory on your PC.
+      No account, no API key, no telemetry, no background server. Relay itself makes <b>no AI calls</b>, and log contents stay in memory on your PC. Two right-click items, <b>Test this work</b> and <b>Draft a ticket update</b>, open a new Claude Code or Codex session with a ready-made prompt, only when you click them.
     </td>
   </tr>
 </table>
@@ -101,12 +101,13 @@ Click the palette icon to switch between **Ember**, **Frost**, **Dusk**, and fla
 
 <div align="center">
   <img src="previews/themes-showcase.png" alt="Relay built-in themes Ember, Frost, Dusk, and Graphite shown in compact strip and full panel modes" width="100%" />
+  <sub><em>Illustration (mock-up) with the real theme colours. The screenshots below come from Relay itself.</em></sub>
 </div>
 
 Want your own colors? Drop a [`themes.json`](themes.json) next to `Relay.exe`—Relay watches the file and **hot-reloads changes every ~2 seconds** without restarting. See the [UI customization guide](UI-GUIDE.md).
 
 <details>
-<summary><b>View real live screenshots captured directly from <code>Relay.exe</code> on Windows</b></summary>
+<summary><b>View screenshots drawn by Relay's own window code, with sample sessions</b></summary>
 <br />
 
 | Now, Expanded Details & Previous | Menus, Options & Appearance |
@@ -161,7 +162,7 @@ Relay started as a one-day experiment where **Codex** and **Claude Code** built,
 
 | Benchmark (verified in [`FINDINGS.md`](FINDINGS.md)) | Initial Build | Relay 2.2 |
 | :--- | :---: | :---: |
-| Real clicks landing on the exact tab &amp; split pane (`L01`–`L12`) | `4 / 12` | **`12 / 12`** |
+| Real clicks landing on the exact tab &amp; split pane, desktop lab with stand-in sessions (`L01`–`L12`) | `4 / 12` | **`12 / 12`** |
 | 10 rapid switches between two busy tabs (`L08`) | `1–2 / 10` | **`10 / 10` (0.2 s median)** |
 | Automated state &amp; log regression rules (`R01`–`R21`) | `6 / 21` | **`21 / 21`** |
 | CPU at rest with real active sessions | `3.6%` | **`0.3%`** |
@@ -216,7 +217,9 @@ Full proof and raw test logs live in [`FINDINGS.md`](FINDINGS.md), [`Changes.md`
   - `appearance.txt` (theme and sizing)
   - `checklists.txt` (manual steps you track)
   - `pins.txt` (pinned links and files)
-- **Network:** Zero outbound traffic. Sends nothing to any server. Needs no admin rights.
+  - `trace.txt` (only under a test profile: row keys and timings, no text)
+- **Network:** Relay itself sends nothing to any server. Needs no admin rights.
+- **Hand-offs:** **Test this work** and **Draft a ticket update** open Claude Code or Codex with a prompt and the session folder. That session then runs as normal on your own account. Nothing starts until you click.
 
 </details>
 
@@ -224,6 +227,7 @@ Full proof and raw test logs live in [`FINDINGS.md`](FINDINGS.md), [`Changes.md`
 <summary><b>Known limits</b></summary>
 <br />
 
+- Tab and pane matching was proven in a desktop lab with stand-in sessions, not on every real setup. When Relay cannot prove the tab, it asks you.
 - Codex approval prompts are not written to Codex logs, so `Tool open, check it` after 6 quiet minutes is the best available indicator.
 - Bringing the Codex desktop window forward does not guarantee which individual chat inside it is active.
 - Elevated (Administrator) terminals and multi-monitor setups with mixed DPI scaling are not yet tested.
@@ -236,7 +240,7 @@ Full proof and raw test logs live in [`FINDINGS.md`](FINDINGS.md), [`Changes.md`
 <br />
 
 - `source\Build.cmd` — compiles `Relay.exe` using the C# 5 compiler built into Windows.
-- `tests\Run-Tests.ps1` — runs all automated regression, progress, theme-contrast, and recap tests (`-Before` compares against the original `received` git tag).
+- `tests\Run-Tests.ps1` — runs all automated regression, progress, theme-contrast, and recap tests (`-Before` needs the original `received` git tag, which is not in this public repository).
 - `tests\Run-Lab.ps1` — real desktop verification that moves the mouse across live Windows Terminal windows (~2 minutes; `-Ui` runs window/theme checks for ~1 minute).
 
 </details>
