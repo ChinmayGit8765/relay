@@ -44,8 +44,15 @@ internal static class Switch {
         return GetLastInputInfo(ref i)?DateTime.UtcNow.AddMilliseconds(-(double)unchecked((uint)Environment.TickCount-i.Tick)):DateTime.MinValue;
     }
     static readonly string[] terminals={"windowsterminal","windowsterminalpreview","openconsole","conhost","wezterm-gui","alacritty","mintty","powershell","pwsh","cmd","warp","tabby","code","cursor","conemu64","wezterm","ghostty"};
-    static bool Wanted(string group,string app){
-        return group=="Terminal"?terminals.Contains(app):group=="Claude"?app=="claude":app=="chatgpt"||app=="codex";
+    [DllImport("user32.dll",CharSet=CharSet.Unicode)]static extern int GetClassName(IntPtr h,StringBuilder s,int max);
+    static string Kind(IntPtr h){var b=new StringBuilder(256);GetClassName(h,b,b.Capacity);return b.ToString();}
+    // Each visible window with a title: its process, its class and its title.
+    internal static void EachWindow(Action<int,string,string> see){
+        EnumWindows(delegate(IntPtr h,IntPtr p){
+            var b=new StringBuilder(512);
+            if(!IsWindowVisible(h)||GetWindowText(h,b,b.Capacity)==0)return true;
+            int pid;GetWindowThreadProcessId(h,out pid);see(pid,Kind(h),b.ToString());return true;
+        },IntPtr.Zero);
     }
     internal static Target Describe(IntPtr h,string group){
         if(!IsWindowVisible(h))return null;
@@ -54,7 +61,7 @@ internal static class Switch {
             if(GetWindowText(h,b,b.Capacity)==0)return null;
             int pid;GetWindowThreadProcessId(h,out pid);
             string app;using(var proc=Process.GetProcessById(pid))app=proc.ProcessName;
-            return Wanted(group,app.ToLowerInvariant())?new Target{Title=Reader.Clean(b.ToString()),App=app,Handle=h,Pid=pid}:null;
+            return (group=="Terminal"?terminals.Contains(app.ToLowerInvariant()):Apps.App(app,Kind(h),b.ToString())==group)?new Target{Title=Reader.Clean(b.ToString()),App=app,Handle=h,Pid=pid}:null;
         }catch{return null;}
     }
     internal static List<Target> Windows(string group){
@@ -127,13 +134,13 @@ internal static class Switch {
             Func<List<bool>> focus=()=>Locate.Panes(t.Handle).Select(p=>p.Current.HasKeyboardFocus).ToList();
             var panes=Locate.Panes(t.Handle);
             // In a split tab the pane with focus can be the other session, so check which one is ours.
-            bool ask=panes.Count>1&&t.Pane<0&&!t.Proven&&x!=null&&x.Claude;
+            bool ask=panes.Count>1&&t.Pane<0&&!t.Proven&&x!=null&&x.Pid>0;
             int at=t.Pane>=0?t.Pane:ask?Locate.PaneOf(x,t.Handle):-1;
             if(ask)t.Proven=at>=0;else t.Proven|=t.Chosen;
             if(at<0){
                 if(Wait(()=>focus().Contains(true),250))return true;
                 panes=Locate.Panes(t.Handle);
-                at=panes.Count==1?0:x!=null&&x.Claude?Locate.PaneOf(x,t.Handle):-1;
+                at=panes.Count==1?0:x!=null&&x.Pid>0?Locate.PaneOf(x,t.Handle):-1;
             }
             if(at<0||at>=panes.Count)return false;
             panes[at].SetFocus();

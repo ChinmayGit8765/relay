@@ -1,6 +1,8 @@
 # Architecture
 
     Sessions.cs  records on disk  ->  Session rows         (no windows, no UI)
+    Apps.cs      processes, windows ->  which AI apps and tools run now
+    Agents.cs    Antigravity, Gemini, Grok records -> Session rows, and a row for each open app
     Order.cs     rows             ->  what shows, in order  (pure functions)
     Recall.cs    end of the logs  ->  Story: name, recap, outputs (worker thread, no UI)
     Locate.cs    one session      ->  its tab and pane      (worker thread)
@@ -33,6 +35,8 @@ Only one search runs at a time. A newer click stops an older search.
 | Right tab, but typing does nothing | `Switch.cs`, `FocusPane` |
 | A Claude state is wrong | `Sessions.cs`, `FromClaude` and `Finished` |
 | A Codex state is wrong or late | `Sessions.cs`, `ReadLog` and `FromCodex` |
+| An app or a tool is missing, or a helper shows as a tool | `Apps.cs`, `App` and `Tool` are pure rules |
+| An Antigravity, Gemini or Grok state is wrong | `Agents.cs`, one function for each |
 | A session is missing | `Order.cs`, `Shown`; then `Reader.Live` |
 | Rows move under the pointer | `Order.cs`, `Hold`; `Relay.cs`, `Held` |
 | The window jumps or creeps | `Place.cs`, `Fit` is pure; `rest` changes only on a drag |

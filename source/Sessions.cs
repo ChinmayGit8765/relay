@@ -23,13 +23,21 @@ internal class Session {
     public DateTime Since, Changed;
     public Phase State;
     public bool Gone;
-    public bool Claude {get{return Host.StartsWith("Claude");}}
-    // A Claude row is a terminal: the process outlives /clear, which changes the session id.
+    public bool Open;       // an app or a tool that runs and has no session to show
+    public bool Live;       // its own process still runs, so the row stays
+    public string File;     // the file that its process holds open
+    public DateTime AskAt;  // a permission request without an answer
+    public Story Told;      // the words of the session, where its reader found them
+    // A row from a Claude Code record, in a terminal or in the Claude app. The process outlives /clear, which changes the session id.
+    public bool Claude {get{return !Open&&Host.StartsWith("Claude");}}
+    public bool Codex {get{return !Open&&(Host=="Codex"||Host==Apps.CodexCli||Host==Apps.ChatGpt);}}
+    public bool Terminal {get{return Host=="Claude background"||Host==Apps.ClaudeCli||Host.EndsWith(" CLI");}}
     public string Key {get{return Claude?"t"+Pid+"/"+Start:Id;}}
     public string Place {get{var leaf=Reader.Leaf(Folder??"");return leaf==""?Host:leaf;}}
     public string Label {
         get {
             if(Gone)return "Ended";
+            if(Open)return "Open";
             switch(State) {
                 case Phase.Ask: return Detail ?? "Needs you";
                 case Phase.Ready: return "Reply ready";
@@ -57,6 +65,8 @@ internal class Reader {
     internal Reader():this(Home("CLAUDE_CONFIG_DIR",".claude"),Home("CODEX_HOME",".codex")){}
     internal Reader(string claude,string codex){Claude=claude;Codex=codex;}
     readonly JavaScriptSerializer js=new JavaScriptSerializer();
+    internal readonly Agents Others=new Agents();
+    internal Func<World> Look; // the window sets it. Without it, only the Claude and Codex records count.
 
     static string Get(Dictionary<string,object> row,string key){
         object v;return row!=null && row.TryGetValue(key,out v) ? Convert.ToString(v) : "";
@@ -110,9 +120,10 @@ internal class Reader {
         var data=js.Deserialize<Dictionary<string,object>>(json);
         Guid id;
         if(Get(data,"pid")!=pid.ToString()||!Guid.TryParseExact(Get(data,"sessionId"),"D",out id)||
+            Get(data,"spare")=="True"|| // the Claude app starts one before you ask for it
             (check&&!Live(pid,Get(data,"procStart"))))return null;
         var row=new Session{Id=id.ToString(),Pid=pid,Start=Get(data,"procStart"),Name=Clean(Get(data,"name")),Folder=Get(data,"cwd"),
-            Host=Get(data,"kind")=="background"?"Claude background":"Claude Code",
+            Host=Get(data,"kind")=="background"?"Claude background":Get(data,"entrypoint").StartsWith("claude-desktop")?Apps.ClaudeApp:Apps.ClaudeCli,
             Since=Time(Get(data,"statusUpdatedAt"),modified),Changed=modified};
         if(row.Name=="")row.Name=Leaf(row.Folder)+" · "+pid;
         Session old;previous.TryGetValue(pid,out old);
@@ -122,6 +133,7 @@ internal class Reader {
                 if(Get(data,"waitingFor").ToLowerInvariant().Contains("permission"))row.Detail="Needs permission";
                 break;
             case "busy":case "working":row.State=Phase.Busy;break;
+            case "shell": // at its prompt, while a command that it started still runs
             case "idle":row.State=Finished(row,old,Time(Get(data,"startedAt"),row.Since))?Phase.Ready:Phase.Idle;break;
             case "failed":row.State=Phase.Failed;break;
             case "stopped":row.State=Phase.Paused;break;
@@ -179,19 +191,19 @@ internal class Reader {
         string src=Field(head,"source");
         bool cli=src=="cli"||Field(head,"originator")=="codex_cli_rs";
         if(!cli && src!="vscode" && src!="appServer" && Field(head,"originator")!="Codex Desktop")return null;
-        var row=new Session{Id=id,Folder=Field(head,"cwd"),Host=cli?"Codex CLI":"Codex",Changed=old==null?changed:old.Changed,
+        var row=new Session{Id=id,Folder=Field(head,"cwd"),Host=cli?Apps.CodexCli:Field(head,"originator")=="Codex Desktop"?Apps.ChatGpt:"Codex",Changed=old==null?changed:old.Changed,
             State=old==null?Phase.Unknown:old.State,Since=old==null?changed:old.Since};
         row.Name=Leaf(row.Folder);
         if(row.Name=="")row.Name="Local chat · "+id.Substring(24,6);
         if(old!=null){row.OpenTools=old.OpenTools;row.ErrorFrom=old.ErrorFrom;row.Plan=old.Plan;}
         DateTime last=DateTime.MinValue,limit=DateTime.UtcNow.AddMinutes(1);
-        bool activity=false;
+        bool activity=false,start=tail=="";
         foreach(var l in tail.Split('\n')){
             var m=envelope.Match(l);
             if(!m.Success) continue;
             DateTime time;
             if(!DateTime.TryParse(m.Groups[1].Value,null,DateTimeStyles.RoundtripKind,out time))continue;
-            last=time.ToUniversalTime();
+            last=time.ToUniversalTime();if(m.Groups[2].Value=="session_meta")start=true;
             string kind=m.Groups[3].Value;
             if(m.Groups[2].Value=="response_item"){
                 activity=true;
@@ -214,6 +226,8 @@ internal class Reader {
                 case "error":if(row.State==Phase.Busy){row.ErrorFrom=row.Since;row.State=Phase.Failed;row.Since=last;}break;
             }
         }
+        // A chat without a first message is new, not silent.
+        if(!activity&&old==null&&start)row.State=Phase.Idle;
         // Activity with no turn boundary in reach: work is in progress. Never invent a completion.
         if(activity&&row.State==Phase.Unknown){row.State=Phase.Busy;row.Since=last;}
         // The last record is the truth. Windows updates the file time late while Codex holds the file open.
@@ -314,7 +328,7 @@ internal class Reader {
             Session row=Age(raw,now);
             if(row==null)continue;
             string name;if(names.TryGetValue(row.Id,out name))row.Name=name;
-            result.Add(row);
+            row.File=file;result.Add(row);
         }
     }
     public string Warning="";
@@ -322,6 +336,7 @@ internal class Reader {
         var result=new List<Session>(); Warning="";
         try{ClaudeRows(result);}catch{Warning="Claude session data unavailable";}
         try{CodexRows(result,DateTime.UtcNow);}catch{Warning="Codex session data unavailable";}
+        try{var world=Look==null?null:Look();if(world!=null)Others.Add(result,world,DateTime.UtcNow);}catch(Exception e){Dock.Trace("others "+e.GetType().Name+" "+e.Message);Warning="Antigravity, Gemini and Grok data unavailable";}
         return result.GroupBy(x=>x.Key).Select(g=>g.OrderByDescending(x=>x.Changed).First()).ToList();
     }
 }

@@ -18,6 +18,9 @@ The underlying Relay files remain alongside them.
 - `Recall.cs`: reads the end of the logs and makes names and summaries
 - `Order.cs`: what shows and in which order
 - `Sessions.cs`: reads Claude and Codex records
+- `Apps.cs`: tells which AI apps and command-line tools run now, and which process holds a file
+- `Agents.cs`: reads Antigravity, Gemini CLI and Grok CLI records, and adds a row for each open app
+- `Reach.cs`: the trip to an app window
 - `Locate.cs`: finds the tab and pane of a process
 - `Switch.cs`: moves the person there and checks the result
 - `app.manifest`: sharp text on every monitor, no admin rights
