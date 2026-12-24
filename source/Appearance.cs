@@ -73,7 +73,7 @@ internal partial class Dock {
         Appearance();pageScroll.ScrollToVerticalOffset(at);if(tag!=null)Refocus(tag);
     }
     void Appearance(){
-        Page("Appearance");styling=true;
+        Page("Appearance");styling=true;parent=MenuPage;
         var sample=new Session{Id="example",Name="Preview  ·  Import orders",Host="Codex",Folder="Demo",State=Phase.Busy,
             Since=DateTime.UtcNow.AddMinutes(-7),Plan=new Steps(5,8,"Sample")};
         var row=Row(sample,1,true);options.Children.Add(row);
@@ -95,7 +95,6 @@ internal partial class Dock {
         Flag("Larger text",largerText,()=>{largerText=!largerText;StyleChanged();});
         Flag("Thicker progress bars",largeBars,()=>{largeBars=!largeBars;StyleChanged();});
         if(styleError!=""){var error=Wrap(styleError,12.5,red,2);error.Margin=new Thickness(8);options.Children.Add(error);}
-        Choice("Done",Back,"M2,9 L7,14 16,4");
-    }
+        }
 }
 }

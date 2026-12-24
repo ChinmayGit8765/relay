@@ -20,13 +20,26 @@ internal partial class Dock {
         // On the right half of a screen the right edge stays still. On the left half the left edge does.
         return rest.Left+rest.Width/2>area.Left+area.Width/2?rest.Right-width:rest.Left;
     }
+    static double Top0(Rect rest,double height,Rect area){
+        // The same rule up and down: on the lower half of a screen Relay grows up, so it can stand on the taskbar.
+        return InLower(rest,area)?rest.Bottom-height:rest.Top;
+    }
+    static bool InLower(Rect rest,Rect area){return rest.Top+rest.Height/2>area.Top+area.Height/2;}
+    bool Low{get{return !preview&&InLower(rest,area);}}
+    // Near an edge means at the edge. This is measured with the margin of the card.
+    internal static Rect Snap(Rect r,Rect area){
+        const double near=24;double x=r.Left,y=r.Top;
+        if(x<area.Left+near)x=area.Left;else if(r.Right>area.Right-near)x=area.Right-r.Width;
+        if(y<area.Top+near)y=area.Top;else if(r.Bottom>area.Bottom-near)y=area.Bottom-r.Height;
+        return new Rect(x,y,r.Width,r.Height);
+    }
     internal static Rect Fit(Rect rest,Size size,Rect area){
         double x=Math.Max(area.Left,Math.Min(Left0(rest,size.Width,area),area.Right-size.Width));
-        double y=Math.Max(area.Top,Math.Min(rest.Top,area.Bottom-size.Height));
+        double y=Math.Max(area.Top,Math.Min(Top0(rest,size.Height,area),area.Bottom-size.Height));
         return new Rect(new Point(x,y),size);
     }
-    // The list scrolls before the window has to move up.
-    double Room{get{return Math.Min(Math.Min(640,area.Height-140),Math.Max(380,area.Bottom-rest.Top-135));}}
+    // Both tabs and all pages have this height, so the tabs do not move under the pointer. Only a long list makes it higher.
+    double Room{get{return Math.Min(Math.Max(400,Math.Min(600,visible.Count*RowHeight+12)),area.Height-150);}}
 
     void Put(UIElement face,double width){Content=face;Lay();}
     void Lay(){
@@ -49,7 +62,8 @@ internal partial class Dock {
             if(!pressed||e.LeftButton!=MouseButtonState.Pressed||(e.GetPosition(this)-pressAt).Length<7)return;
             pressed=false;Mouse.Capture(null);
             try{DragMove();}catch{return;}
-            rest=new Rect(Left,Top,ActualWidth,ActualHeight);Lay();Save();
+            rest=new Rect(Left,Top,ActualWidth,ActualHeight);Lay();
+            var at=Snap(rest,area);if(at!=rest){rest=at;Lay();}Render(true);Save();
         };
     }
     static bool Inside<T>(object at)where T:DependencyObject{

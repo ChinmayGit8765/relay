@@ -59,7 +59,7 @@ static partial class Lab {
         };
         string trace=Path.Combine(profile,"trace.txt");
         bool locked=Front(GetForegroundWindow())=="LockApp"||Process.GetProcessesByName("LogonUI").Length>0;
-        Func<double,double,bool,string[]> view0=(x,y,small)=>new[]{((int)(x/k)).ToString(),((int)(y/k)).ToString(),small.ToString(),"False","True"};
+        Func<double,double,bool,string[]> view0=(x,y,small)=>new[]{((int)(x/k)).ToString(),((int)(y/k)).ToString(),small.ToString(),"False","True",(small?306:424).ToString(),"70"};
 
         start(exe,view0(work.Right-345*k,work.Bottom-95*k,true));
         var rest=Frame();R open=rest,end=rest;
@@ -85,11 +85,11 @@ static partial class Lab {
         start(exe,view0(work.Left+260*k,work.Top+60*k,false));
         if(!locked){
         // Focus after a theme change.
-        Do("Appearance");var frost=Button("Frost");
-        var home=Button("Frost").Current.BoundingRectangle;Click(frost);Thread.Sleep(500);
-        string focus="";Wait(()=>(focus=AutomationElement.FocusedElement.Current.Name).StartsWith("Frost"),1500);
-        Ui("U03","After a theme change the keyboard is still on that theme",focus.StartsWith("Frost"),"focus on "+(AutomationElement.FocusedElement.Current.ProcessId==relay.Id?focus:"another app"));
-        Do("Ember");Do("Done");Esc();Away();
+        if(!old)Do("Options");Do("Appearance");string look="Frost";var frost=Button(look);
+        Click(frost);Thread.Sleep(500);
+        string focus="";Wait(()=>(focus=AutomationElement.FocusedElement.Current.Name).StartsWith(look),1500);
+        Ui("U03","After a theme change the keyboard is still on that theme",focus.StartsWith(look),"focus on "+(AutomationElement.FocusedElement.Current.ProcessId==relay.Id?focus:"another app"));
+        if(old){Do("Ember");Do("Done");}else{Do("Ember");Do("Back");Do("Back");}Esc();Away();
         // Drag from the middle of a row.
         var row=Button("Waiting one").Current.BoundingRectangle;var from=Frame();int dx=-(int)(70*k),dy=(int)(50*k);
         Func<int> opens=()=>File.Exists(trace)?File.ReadAllLines(trace).Count(l=>l.Contains("open ")):0;int count=opens();
@@ -109,9 +109,9 @@ static partial class Lab {
         relay.Refresh();var cpu=relay.TotalProcessorTime;Thread.Sleep(15000);relay.Refresh();double used=(relay.TotalProcessorTime-cpu).TotalMilliseconds/150;
         Ui("U05","With a session at work Relay uses under 1 percent of one core",used<1,used.ToString("0.0")+" percent, "+(relay.WorkingSet64>>20)+" MB");
         string bare=Path.Combine(box,"bare");Directory.CreateDirectory(bare);File.Copy(exe,Path.Combine(bare,"Relay.exe"),true);
-        start(Path.Combine(bare,"Relay.exe"),null);Do("Appearance");
+        start(Path.Combine(bare,"Relay.exe"),null);if(!old)Do("Options");Do("Appearance");
         int themes=Buttons().Count(x=>new[]{"Ember","Frost","Dusk","Graphite"}.Any(n=>x.Current.Name.StartsWith(n)));
-        Ui("U06","Relay has its four themes when themes.json is not next to it",themes==4,themes+" themes");
+        Ui("U06","Relay has its themes when themes.json is not next to it",themes==4,themes+" themes");
         try{Directory.Delete(Path.GetDirectoryName(shop),true);}catch{}
         if(!old)Ui("U11","Relay is still running after every step",!relay.HasExited&&!(File.Exists(trace)&&File.ReadAllText(trace).Contains("fault ")),"");
     }

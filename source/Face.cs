@@ -13,6 +13,7 @@ namespace Relay {
 // Draws the list, the strip and the small parts they share. No state changes here.
 internal partial class Dock : Window {
     const string down="M3,6 L9,12 15,6",up="M3,12 L9,6 15,12",arrow="M4,14 L14,4 M5,4 H14 V13";
+    const string clock="M9,2 A7,7 0 1 0 9,16 A7,7 0 1 0 9,2 Z M9,5 V9 L12,11",pencil="M3,15 L4,11 12,3 15,6 7,14 Z",undo="M4,3 V7 H8 M4,7 A6,6 0 1 1 4,12",swap="M3,6 H14 L11,3 M15,12 H4 L7,15",drop="M4,14 H14";
     const string ticket="M2,4 H16 V7 A2,2 0 0 0 16,11 V14 H2 V11 A2,2 0 0 0 2,7 Z M11,5 V6 M11,8 V9 M11,11 V12";
     const string test="M3,4 L3,14 Q3,16 5,16 H14 Q16,16 16,14 V10 M3,4 Q3,2 5,2 H11 M7,8 L10,11 17,3";
     const string windows="M2,5 H13 V15 H2 Z M6,2 H16 V12";
@@ -73,7 +74,7 @@ internal partial class Dock : Window {
     }
     static Border Rule(){return new Border{Height=1,Background=B(line),Margin=new Thickness(17,0,17,0)};}
     Button Small(string geometry,string title,Action call,double weight=1.55){
-        var b=Click(Icon(geometry,muted,weight),title,call,title);b.Height=b.Width=40;b.VerticalAlignment=VerticalAlignment.Center;return b;
+        var b=Click(Icon(geometry,muted,weight),title,call,title);b.Height=b.Width=36;b.VerticalAlignment=VerticalAlignment.Center;return b;
     }
     static string Spoken(DateTime since){
         var t=DateTime.UtcNow-since;
@@ -85,11 +86,12 @@ internal partial class Dock : Window {
         string text=x.State==Phase.Ask&&s.Need!=""?Talk.First(s.Need):x.State==Phase.Busy?s.Asked:s.Line;
         return text==""?x.Host:text;
     }
+    double RowHeight{get{return (smallRows?44:54)+(largerText?5:0);}}
     FrameworkElement Row(Session item,int number,bool sample=false){
         var plan=item.Gone?null:ProgressFor(item);
         var color=Tone(item);
         var g=G(49,-1);
-        g.Height=(smallRows?44:54)+(largerText?5:0)+(plan==null?0:largeBars?18:14);g.Opacity=item.Gone?.45:1;
+        g.Height=RowHeight+(plan==null?0:largeBars?18:14);g.Opacity=item.Gone?.45:1;
         var sigil=G(-1);
         Put(sigil,Art.Jewel(skin,color,false),0);
         if(keys&&number<=9&&!sample){
@@ -142,7 +144,7 @@ internal partial class Dock : Window {
     FrameworkElement Head(List<Session> rows){
         string color,label=Summary(rows,loading,out color);
         var go=target;
-        var g=compact?G(46,-1,0,0,40):G(49,-1,40,40,40);
+        var g=compact?G(46,-1,0,0,36):G(49,-1,36,36,36);
         g.Height=compact?65:67;g.Margin=new Thickness(12,3,9,0);
         Put(g,Art.Jewel(skin,skin.Ornate?"#E64F39":skin.Metal,true),0);
         var text=new StackPanel{VerticalAlignment=VerticalAlignment.Center,Margin=new Thickness(4,0,3,0)};
@@ -166,8 +168,9 @@ internal partial class Dock : Window {
         string does=go!=null?"Go to "+go.Title:compact?"Show the full list":"Nothing waits for you";
         var quick=Click(inner,label+". "+does,()=>{if(go!=null)Open(go);else if(compact)Toggle();},does);
         quick.Tag="head";buttons["head"]=quick;quick.Height=compact?62:60;Put(g,quick,1);
-        if(!compact){Put(g,Small(paint,"Appearance",Appearance),2);Put(g,Small("M3,9 h0.1 M9,9 h0.1 M15,9 h0.1","Options",MenuPage,3),3);}
-        Put(g,Small(compact?down:up,compact?"Show the full list":"Show the small strip",Toggle),4);
+        if(!compact)Put(g,Small("M3,9 h0.1 M9,9 h0.1 M15,9 h0.1","Options",MenuPage,3),2);
+        Put(g,Small(compact==Low?up:down,compact?"Show the full list":"Show the small strip",Toggle),compact?4:3);
+        if(!compact&&(preview||tray!=null))Put(g,Small(close,"Hide in the tray",Hide),4);
         g.Background=Brushes.Transparent;
         g.MouseLeftButtonDown+=(s,e)=>{if(e.ClickCount==2)Toggle();};
         return g;
@@ -178,7 +181,8 @@ internal partial class Dock : Window {
         try{var peer=UIElementAutomationPeer.CreatePeerForElement(headline);if(peer!=null)peer.RaiseAutomationEvent(AutomationEvents.LiveRegionChanged);}catch{}
     }
     Border Shell(UIElement content,bool mini){
-        var surface=G(-1);
+        // The margin keeps the frame off the edges of the screen, as in the standard version.
+        var surface=G(-1);surface.Margin=new Thickness(Gap);
         Put(surface,Art.Frame(skin,mini),0);
         if(content is FrameworkElement)((FrameworkElement)content).Margin=new Thickness(0,skin.Ornate?3:0,0,mini?5:3);
         Put(surface,content,0);

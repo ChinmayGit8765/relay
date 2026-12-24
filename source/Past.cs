@@ -107,7 +107,7 @@ internal partial class Dock {
             var s=item;bool open=opened.Contains(s.Id);
             if(Day(s.Last)!=day){day=Day(s.Last);title(day);}
             string name=labels.Where(l=>l.Key==s.Id).Select(l=>l.Value).FirstOrDefault()??s.Name;
-            var g=G(-1,34);g.Margin=new Thickness(11,0,0,0);g.Height=54+(largerText?5:0);
+            var g=G(-1,34);g.Margin=new Thickness(11,0,0,0);g.Height=RowHeight;
             var text=new StackPanel{VerticalAlignment=VerticalAlignment.Center};
             text.Children.Add(T(name,largerText?16:14.5,white,true));
             var sub=T(Ago(s.Last)+"  ·  "+s.Line,largerText?14:12.5,muted);sub.Margin=new Thickness(0,2,0,0);text.Children.Add(sub);

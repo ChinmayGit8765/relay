@@ -1,5 +1,6 @@
 using System;
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Media;
 
 
@@ -134,6 +135,12 @@ internal sealed class Art : FrameworkElement {
             d.Pop();d.Pop();
         });
         art.Width=art.Height=crest?46:42;return art;
+    }
+    internal static Border Switch(Skin s,bool on){
+        var knob=new Border{Width=on?12:10,Height=on?12:10,CornerRadius=new CornerRadius(6),Background=Fill(C(on?s.Background:s.Muted)),
+            HorizontalAlignment=on?HorizontalAlignment.Right:HorizontalAlignment.Left,VerticalAlignment=VerticalAlignment.Center,Margin=new Thickness(3,0,3,0)};
+        return new Border{Width=38,Height=20,CornerRadius=new CornerRadius(10),BorderThickness=new Thickness(1),BorderBrush=Fill(C(on?s.Metal:s.Muted)),
+            Background=on?Fill(C(s.Metal)):Brushes.Transparent,Child=knob,VerticalAlignment=VerticalAlignment.Center};
     }
     internal static FrameworkElement Meter(Skin s,Steps steps,string tone,double height){
         return new Art((d,w,h)=>{

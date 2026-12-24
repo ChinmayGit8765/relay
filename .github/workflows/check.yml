@@ -1,0 +1,59 @@
+# Builds Relay on Windows and checks it. The program and the pictures are kept so a person can look at them.
+# The two jobs do not depend on each other, so they run at the same time.
+name: check
+on:
+  pull_request:
+  push:
+    branches: [main, 'mod/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  rules:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - name: Build and run the rules
+        shell: powershell
+        run: tests\Run-Tests.ps1
+      - name: Keep the pictures
+        if: always()
+        shell: powershell
+        run: |
+          New-Item -ItemType Directory -Force pictures | Out-Null
+          Copy-Item "$env:TEMP\relay-tests\after\*.png" pictures
+          # Relay as a new person sees it: a new profile, on the desktop.
+          $env:RELAY_PROFILE="$env:TEMP\relay-first"
+          $p=Start-Process .\Relay.exe -PassThru; Start-Sleep 6
+          Add-Type -AssemblyName System.Windows.Forms,System.Drawing
+          $b=[Windows.Forms.SystemInformation]::VirtualScreen
+          $m=New-Object Drawing.Bitmap $b.Width,$b.Height
+          [Drawing.Graphics]::FromImage($m).CopyFromScreen($b.Location,[Drawing.Point]::Empty,$b.Size)
+          $m.Save("$pwd\pictures\desktop.png"); Stop-Process $p
+      - name: TEMP print pictures
+        shell: powershell
+        run: |
+          foreach($n in 'desktop','now-ember','options','strip-frost','appearance'){
+            $t=[Convert]::ToBase64String([IO.File]::ReadAllBytes("$pwd\pictures\$n.png"))
+            for($i=0;$i -lt $t.Length;$i+=8000){"@@$n "+$t.Substring($i,[Math]::Min(8000,$t.Length-$i))}
+          }
+          Get-Content manifest.json | ForEach-Object {"##M $_"}
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: relay
+          path: |
+            Relay.exe
+            tests/results/*.txt
+            pictures/*.png
+  window:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - name: Run the window checks
+        shell: powershell
+        run: |
+          tests\Run-Lab.ps1 -Ui
+          if(-not (Select-String -Quiet ', 0 failed' tests\results\ui-after.txt)){exit 1}

@@ -107,7 +107,13 @@ internal static partial class Regressions {
         Case("W01","FIXED","The window returns to its place after it opens near an edge","FIXED: opening moved the window up, and closing did not move it back.",()=>{
             var area=new Rect(0,0,1920,1040);var rest=new Rect(1500,960,306,70);var open=Dock.Fit(rest,new Size(424,700),area);
             var left=Dock.Fit(new Rect(20,30,306,70),new Size(424,700),area);
-            return open.Bottom==1040&&open.Right==1806&&Dock.Fit(rest,new Size(306,70),area)==rest&&left.Left==20&&left.Top==30;});
+            return open.Bottom==1030&&open.Right==1806&&Dock.Fit(rest,new Size(306,70),area)==rest&&left.Left==20&&left.Top==30;});
+        Case("W02","NEW","A new Relay stands on the taskbar and grows up, and on the upper half it grows down","2.2 opened over the buttons of the window behind it.",()=>{
+            var area=new Rect(0,0,1920,1040);var open=Dock.Fit(new Rect(1496,980,424,60),new Size(424,560),area);var high=Dock.Fit(new Rect(900,100,306,70),new Size(424,560),area);
+            return open.Bottom==1040&&open.Right==1920&&high.Top==100;});
+        Case("W03","NEW","Relay goes to the edge when you let go near it, and stays where it is elsewhere","",()=>{
+            var area=new Rect(0,0,1920,1040);var free=new Rect(700,300,306,70);
+            return Dock.Snap(new Rect(1600,962,306,70),area)==new Rect(1614,970,306,70)&&Dock.Snap(new Rect(-40,9,306,70),area)==new Rect(0,0,306,70)&&Dock.Snap(free,area)==free;});
         // ---- themes ----
         string good=File.ReadAllText(Path.Combine(root,"themes.json"));
         Case("T01","FIXED","Four themes with no file, a broken file keeps them, and a repaired file loads","FIXED: without the file there was one theme and an error. A broken file was read again every 2 seconds.",()=>{

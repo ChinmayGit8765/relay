@@ -1,3 +1,11 @@
+# What changed in Relay 2.3
+
+- **Look:** this branch is the Path of Exile mod. It has the frame, the gems and the four themes on top of Relay 2.3.
+- **Place:** Relay opens above the clock and grows up from the taskbar. Near an edge it goes to the edge. Your saved position is reset one time.
+- **Size:** both tabs and all pages have the same height, so the tabs do not move.
+- **Tray:** a click shows or hides Relay. A right-click opens a normal menu.
+- **Appearance** moved from the header to Options.
+
 # What changed in Relay 2.2
 
 2.2 starts from the 2.1 that Codex made. The state and click code from 2.0 is still there.

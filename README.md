@@ -27,6 +27,8 @@
 
 ---
 
+> This branch is the **Path of Exile mod** for Relay. The standard version is on [`main`](https://github.com/ChinmayGit8765/relay). To use the mod, run `source\Build.cmd` on this branch.
+
 ## Scroll Reels. Let Relay Hold the Watch.
 
 You spin up Claude Code on a Minecraft lava shader bug, a late-night ramen scraper, a VST stereo chorus fix, and a porch raccoon detector—then go scroll Reels or watch YouTube while they cook.
@@ -97,7 +99,7 @@ Running a dozen identical Windows Terminal windows, renamed tabs, moving spinner
 
 ## Four Themes and a Compact Edge Strip
 
-Click the palette icon to switch between **Ember**, **Frost**, **Dusk**, and flat **Graphite**, toggle compact row density, larger text, or thicker progress bars, or collapse Relay into a slim edge strip while watching full-screen video.
+Open **Options → Appearance** to switch between **Ember**, **Frost**, **Dusk**, and flat **Graphite**, toggle compact row density, larger text, or thicker progress bars, or collapse Relay into a slim edge strip while watching full-screen video.
 
 <div align="center">
   <img src="previews/themes-showcase.png" alt="Relay built-in themes Ember, Frost, Dusk, and Graphite shown in compact strip and full panel modes" width="100%" />
@@ -186,7 +188,7 @@ Full proof and raw test logs live in [`FINDINGS.md`](FINDINGS.md), [`Changes.md`
 | Browse closed sessions (last 7 days) &amp; pinned links | Switch to the **Previous** tab; click the pin icon to keep any link/file at the top |
 | Resume a closed Claude Code session | **Previous** → expand row → **Continue in a terminal** |
 | Collapse to compact edge strip | Click the chevron (`⌃`) at the top right |
-| Switch themes or row sizing | Click the palette icon ([`UI-GUIDE.md`](UI-GUIDE.md)) |
+| Switch themes or row sizing | **Options** (`…`) → **Appearance** ([`UI-GUIDE.md`](UI-GUIDE.md)) |
 | Move Relay | Drag it from anywhere on the widget |
 
 ### What Each Gem Means

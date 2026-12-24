@@ -44,7 +44,7 @@ internal partial class Dock {
     }
     static ScrollViewer Scroll(UIElement content,double max){
         Dress();
-        return new ScrollViewer{Content=content,MaxHeight=max,Style=scrollLook,Focusable=false,VerticalScrollBarVisibility=ScrollBarVisibility.Auto,HorizontalScrollBarVisibility=ScrollBarVisibility.Disabled};
+        return new ScrollViewer{Content=content,Height=max,Style=scrollLook,Focusable=false,VerticalScrollBarVisibility=ScrollBarVisibility.Auto,HorizontalScrollBarVisibility=ScrollBarVisibility.Disabled};
     }
 }
 }

@@ -15,7 +15,7 @@ You can restyle it at three levels. Start at level 1 and only go deeper when you
 
 ## Level 1: the palette menu
 
-Click the palette icon in the header.
+Open **Options** (`…`) in the header, then **Appearance**.
 
 - **Ember, Frost, Dusk, Graphite**: the four built-in themes. Ember is the default.
 - **Smaller rows**: shorter rows, so more sessions fit.
