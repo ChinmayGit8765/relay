@@ -12,7 +12,8 @@ using System.Windows.Input;
 namespace Relay {
 // Draws the list, the strip and the small parts they share. No state changes here.
 internal partial class Dock : Window {
-    const string down="M3,6 L9,12 15,6",up="M3,12 L9,6 15,12";
+    const string down="M3,6 L9,12 15,6",up="M3,12 L9,6 15,12",arrow="M4,14 L14,4 M5,4 H14 V13";
+    const string clock="M9,2 A7,7 0 1 0 9,16 A7,7 0 1 0 9,2 Z M9,5 V9 L12,11",pencil="M3,15 L4,11 12,3 15,6 7,14 Z",undo="M4,3 V7 H8 M4,7 A6,6 0 1 1 4,12",swap="M3,6 H14 L11,3 M15,12 H4 L7,15",drop="M4,14 H14";
     const string ticket="M2,4 H16 V7 A2,2 0 0 0 16,11 V14 H2 V11 A2,2 0 0 0 2,7 Z M11,5 V6 M11,8 V9 M11,11 V12";
     const string test="M3,4 L3,14 Q3,16 5,16 H14 Q16,16 16,14 V10 M3,4 Q3,2 5,2 H11 M7,8 L10,11 17,3";
     const string windows="M2,5 H13 V15 H2 Z M6,2 H16 V12";

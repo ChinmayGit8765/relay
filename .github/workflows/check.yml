@@ -34,10 +34,11 @@ jobs:
       - name: TEMP print pictures
         shell: powershell
         run: |
-          foreach($n in 'desktop','now-light','now-dark','details-light','previous-dark','options','row-menu','appearance','strip-light','strip-dark','keys','dense','empty','many'){
+          foreach($n in 'options','row-menu'){
             $t=[Convert]::ToBase64String([IO.File]::ReadAllBytes("$pwd\pictures\$n.png"))
             for($i=0;$i -lt $t.Length;$i+=8000){"@@$n "+$t.Substring($i,[Math]::Min(8000,$t.Length-$i))}
           }
+          Get-Content manifest.json | ForEach-Object {"##M $_"}
       - uses: actions/upload-artifact@v5
         if: always()
         with:

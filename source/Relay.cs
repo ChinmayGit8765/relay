@@ -243,35 +243,35 @@ internal partial class Dock : Window {
         options.Children.Add(Click(g,desc==null?title:title+", "+desc,act));
     }
     // An option is a switch, and it says On or Off in words.
-    void Flag(string title,bool on,Action act){
+    void Flag(string title,bool on,Action act,string icon=null){
         var g=G(32,-1,0,46);g.ColumnDefinitions[2].Width=GridLength.Auto;g.Height=38;g.Margin=new Thickness(8,0,4,0);
-        Put(g,T(title,14,white),1);var t=T(on?"On":"Off",13,muted);t.Margin=new Thickness(0,0,4,0);Put(g,t,2);
+        if(icon!=null)Put(g,Icon(icon,muted),0);Put(g,T(title,14,white),1);var t=T(on?"On":"Off",13,muted);t.Margin=new Thickness(0,0,4,0);Put(g,t,2);
         Put(g,Art.Switch(skin,on),3);
         var b=Click(g,title+(on?", on":", off"),act);b.Tag="flag"+title;buttons["flag"+title]=b;options.Children.Add(b);
     }
     void MenuPage(){
         Page("Relay",(nextHot?"Ctrl+Alt+N  go to the next session that waits\n":"")+(showHot?"Ctrl+Alt+R  show Relay, then 1 to 9":"Ctrl+Alt+R is in use by another app. Use the tray icon."));
         Choice(compact?"Show the full list":"Show the small strip",Toggle,compact==Low?up:down);
-        Choice("See previous sessions",()=>{compact=false;page=false;Tab(true);});
+        Choice("See previous sessions",()=>{compact=false;page=false;Tab(true);},clock);
         Choice("Appearance",Appearance,paint);
-        Flag("Always on top",Topmost,()=>{Topmost=!Topmost;Save();MenuPage();Refocus("flagAlways on top");});
-        if(hidden.Count>0)Choice("Bring back hidden sessions",()=>{hidden.Clear();Back();});
+        Flag("Always on top",Topmost,()=>{Topmost=!Topmost;Save();MenuPage();Refocus("flagAlways on top");},pinIcon);
+        if(hidden.Count>0)Choice("Bring back hidden sessions",()=>{hidden.Clear();Back();},undo);
         Choice("Go to another window",Apps,windows);
-        if(tray!=null)Choice("Hide in the tray",()=>{Back();Hide();});
+        if(tray!=null)Choice("Hide in the tray",()=>{Back();Hide();},drop);
         Choice("Quit Relay",Close,close);
     }
     void RowMenu(Session x){
         Story s;string key=stories.TryGetValue(x.Id,out s)?s.Ticket:"",named=key.Substring(key.LastIndexOf('/')+1);
         Page(x.Title,x.Folder);
-        Choice("Go to this session",()=>Open(x));
+        Choice("Go to this session",()=>Open(x),arrow);
         if(key!="")Choice("Draft an update for "+(Char.IsDigit(named[0])?"#":"")+named,()=>Brief(true,x),ticket,"In "+Assistant+". Nothing is posted.");
         Choice("Test this work",()=>Brief(false,x),test,"Starts a test plan in "+Assistant+".");
         StepChoices(x);
-        Choice("Rename",()=>Rename(x));
+        Choice("Rename",()=>Rename(x),pencil);
         if(x.Claude||x.Host=="Codex CLI")Choice("Choose its terminal tab",()=>Find(x),terminal);
         Choice("Hide until something changes",()=>{hidden.Add(x.Stamp);foreach(var t in rows.Where(t=>t.Key==x.Key))hidden.Add(t.Stamp);Back();},close);
         if(key=="")Choice("Draft a ticket update",()=>Brief(true,x),ticket,"No ticket seen here. "+Assistant+" asks for the link.");
-        Choice("Use "+(claudeBrief?"Codex":"Claude")+" for drafts and tests",()=>{claudeBrief=!claudeBrief;Save();RowMenu(x);});
+        Choice("Use "+(claudeBrief?"Codex":"Claude")+" for drafts and tests",()=>{claudeBrief=!claudeBrief;Save();RowMenu(x);},swap);
     }
     void Rename(Session x){
         Page("Rename","This name stays with the session, also in Previous. The name in the app does not change.");parent=()=>RowMenu(x);
