@@ -16,7 +16,10 @@ jobs:
       - uses: actions/checkout@v5
       - name: Build and run the rules
         shell: powershell
-        run: tests\Run-Tests.ps1
+        run: |
+          tests\Run-Tests.ps1
+          if($LASTEXITCODE){exit 1}
+          "Relay.exe has $((Get-Item Relay.exe).Length) bytes"
       - name: Keep the pictures
         if: always()
         shell: powershell

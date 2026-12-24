@@ -2,7 +2,7 @@
 
 # Relay
 
-A small Windows panel that shows which Claude Code and Codex sessions need you.
+A small Windows panel that shows which AI coding sessions need you: Claude Code, Codex, Antigravity, Gemini CLI and Grok CLI.
 
 <img src="previews/standard.png" alt="Relay in the light theme, in the dark theme, and with the details of one session open" width="100%" />
 
@@ -10,13 +10,13 @@ A small Windows panel that shows which Claude Code and Codex sessions need you.
 <br />
 
 <a href="https://github.com/ChinmayGit8765/relay/releases/latest">
-  <img src="https://img.shields.io/badge/Download-Relay.exe_(v2.2)-DCAB68?style=for-the-badge&logo=windows&logoColor=171415&labelColor=2A211C" alt="Download Relay.exe v2.2" />
+  <img src="https://img.shields.io/badge/Download-Relay.exe_(v2.3)-DCAB68?style=for-the-badge&logo=windows&logoColor=171415&labelColor=2A211C" alt="Download Relay.exe v2.3" />
 </a>
 <a href="https://github.com/ChinmayGit8765/relay/releases/latest">
-  <img src="https://img.shields.io/badge/Size-170_KB_single_.exe-76C9FF?style=for-the-badge&labelColor=171415" alt="170 KB single exe" />
+  <img src="https://img.shields.io/badge/Size-~200_KB_single_.exe-76C9FF?style=for-the-badge&labelColor=171415" alt="About 200 KB, a single exe" />
 </a>
-<a href="FINDINGS.md">
-  <img src="https://img.shields.io/badge/Idle_CPU-0.3%25-80DDBC?style=for-the-badge&labelColor=171415" alt="0.3% Idle CPU" />
+<a href="#quick-start">
+  <img src="https://img.shields.io/badge/Windows-10_and_11-80DDBC?style=for-the-badge&labelColor=171415" alt="Windows 10 and 11" />
 </a>
 <a href="LICENSE">
   <img src="https://img.shields.io/badge/License-MIT-C5B49E?style=for-the-badge&labelColor=171415" alt="MIT License" />
@@ -68,7 +68,7 @@ Running a dozen identical Windows Terminal windows, renamed tabs, moving spinner
   <tr>
     <td width="50%" valign="top">
       <h3>Zero New Harness</h3>
-      Keep using <b>Claude Code</b> and <b>Codex</b> exactly as you do today. Relay only reads the local session records and logs they already write on disk.
+      Keep using <b>Claude Code</b>, <b>Codex</b>, <b>Antigravity</b>, <b>Gemini CLI</b> and <b>Grok CLI</b> exactly as you do today. The open Claude, ChatGPT, Antigravity and Gemini apps have a row too. Relay only reads the local session records and logs they already write on disk.
     </td>
     <td width="50%" valign="top">
       <h3>Global Hotkey Jump</h3>
@@ -87,8 +87,8 @@ Running a dozen identical Windows Terminal windows, renamed tabs, moving spinner
   </tr>
   <tr>
     <td width="50%" valign="top">
-      <h3>170 KB · Zero Electron</h3>
-      One standalone <code>Relay.exe</code> built with the C# compiler already shipped inside Windows (.NET Framework 4.x). No installer, no admin rights, <b>0.3% idle CPU</b>.
+      <h3>About 200 KB · Zero Electron</h3>
+      One standalone <code>Relay.exe</code> built with the C# compiler already shipped inside Windows (.NET Framework 4.x). No installer, no admin rights.
     </td>
     <td width="50%" valign="top">
       <h3>100% Local &amp; Private</h3>
@@ -120,7 +120,7 @@ Requires **Windows 10 or 11** (uses the .NET Framework 4.x already built into Wi
 
 ### Fastest (10 seconds)
 
-1. Download **`Relay.exe`** (170 KB) from the [**latest release**](https://github.com/ChinmayGit8765/relay/releases/latest).
+1. Download **`Relay.exe`** (about 200 KB) from the [**latest release**](https://github.com/ChinmayGit8765/relay/releases/latest).
 2. Double-click `Relay.exe`. *(Windows SmartScreen may prompt because the binary is unsigned: click **More info** → **Run anyway**.)*
 3. Relay opens above the clock. Drag it to any place; near an edge it goes to the edge. Press **`Ctrl+Alt+R`** anytime to bring it back.
 
@@ -147,15 +147,17 @@ Relay started as a one-day experiment where **Codex** and **Claude Code** built,
 2. **Claude Code (v2.0):** Wrote failing regression tests and a real mouse-driven Windows Terminal desktop lab, then rebuilt state detection and tab switching from scratch.
 3. **Codex (v2.1):** Crafted the Path of Exile–style vector frames, cut gems, themes, and segmented progress bars—drawn 100% in WPF primitives with zero image assets.
 4. **Claude Code (v2.2):** Added **Now** and **Previous** tabs, zero-AI session recaps, pinned links/files, stable window positioning, and embedded themes.
-5. **Claude Code (v2.3):** Standard light and dark look, a natural place above the clock, and the Path of Exile look moved to a mod branch.
+5. **Claude Code (v2.3):** Standard light and dark look, a natural place above the clock, and the Path of Exile look moved to a mod branch. Detection of Antigravity, Gemini CLI, Grok CLI and the open AI apps.
 
-| Benchmark (verified in [`FINDINGS.md`](FINDINGS.md)) | Initial Build | Relay 2.2 |
+| Benchmark (verified in [`FINDINGS.md`](FINDINGS.md)) | Initial Build | Relay 2.0 to 2.2 |
 | :--- | :---: | :---: |
 | Real clicks landing on the exact tab &amp; split pane, desktop lab with stand-in sessions (`L01`–`L12`) | `4 / 12` | **`12 / 12`** |
 | 10 rapid switches between two busy tabs (`L08`) | `1–2 / 10` | **`10 / 10` (0.2 s median)** |
 | Automated state &amp; log regression rules (`R01`–`R21`) | `6 / 21` | **`21 / 21`** |
 | CPU at rest with real active sessions | `3.6%` | **`0.3%`** |
 | Window drift when toggling compact strip near screen edge (`U01`) | `+384 px` | **`0 px`** |
+
+The CPU row is from 2.0. On a busier PC with about 650 processes, 2.3 used 1.3% to 2.2% of one core in four of five one-minute runs, the same as the version before it. One run used 14%, and the cause is not known.
 
 Full proof and raw test logs live in [`FINDINGS.md`](FINDINGS.md), [`Changes.md`](Changes.md), and [`ARCHITECTURE.md`](ARCHITECTURE.md).
 
@@ -183,12 +185,12 @@ Full proof and raw test logs live in [`FINDINGS.md`](FINDINGS.md), [`Changes.md`
 
 | Badge | Status | Meaning |
 | :--- | :--- | :--- |
-| **Amber diamond** | `Needs you`, `Needs permission` | Claude Code is blocked waiting for your approval or reply |
+| **Amber diamond** | `Needs you`, `Needs permission` | Claude Code or Grok CLI waits for your approval or reply |
 | **Red cross** | `Failed` | The session reported an error or failed command |
 | **Green check** | `Reply ready` | A turn finished and you have not read it yet |
-| **Amber question mark** | `Quiet, check it`, `Tool open, check it` | Codex produced no output for 6+ minutes (long job or hidden approval prompt) |
+| **Amber question mark** | `Quiet, check it`, `Tool open, check it` | The session produced no output for 6+ minutes (long job or hidden approval prompt) |
 | **Blue bars** | `Working` | A turn is actively running; a progress bar shows when a real step list exists |
-| **Grey dash** | `Idle`, `Stopped` | Nothing waiting |
+| **Grey dash** | `Idle`, `Stopped`, `Open` | Nothing waiting. `Open` means that the app or tool runs, with no session to show |
 
 > The timestamp shows how long a session has stayed in its current state. Claude replies automatically mark as read when opened from Relay—or when you bring that tab to the front while active on your PC. Codex chats mark as read when opened from Relay.
 
@@ -229,6 +231,7 @@ Full proof and raw test logs live in [`FINDINGS.md`](FINDINGS.md), [`Changes.md`
   | Antigravity | Conversations with their state | Conversations with their state |
   | Gemini | Only that the app is open | State of each session |
   | Grok | Only that its window is open, also as an installed web app | State of each session |
+- The states of Antigravity, Gemini CLI and Grok CLI are tested with sample records, not yet with live work. No Grok app was available for a test.
 - A closed Antigravity, Gemini or Grok session is not in **Previous**.
 - Antigravity does not write an approval prompt to its log. After 6 quiet minutes the row says `Tool open, check it`.
 - Elevated (Administrator) terminals and multi-monitor setups with mixed DPI scaling are not yet tested.
