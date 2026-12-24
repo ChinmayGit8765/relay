@@ -13,6 +13,7 @@ namespace Relay {
 // Draws the list, the strip and the small parts they share. No state changes here.
 internal partial class Dock : Window {
     const string down="M3,6 L9,12 15,6",up="M3,12 L9,6 15,12",arrow="M4,14 L14,4 M5,4 H14 V13";
+    const string cog="M7.6,3.6 L7.8,1.2 L10.2,1.2 L10.4,3.6 L11.8,4.2 L13.6,2.6 L15.4,4.4 L13.8,6.2 L14.4,7.6 L16.8,7.8 L16.8,10.2 L14.4,10.4 L13.8,11.8 L15.4,13.6 L13.6,15.4 L11.8,13.8 L10.4,14.4 L10.2,16.8 L7.8,16.8 L7.6,14.4 L6.2,13.8 L4.4,15.4 L2.6,13.6 L4.2,11.8 L3.6,10.4 L1.2,10.2 L1.2,7.8 L3.6,7.6 L4.2,6.2 L2.6,4.4 L4.4,2.6 L6.2,4.2 Z M9,6.4 A2.6,2.6 0 1 0 9,11.6 A2.6,2.6 0 1 0 9,6.4 Z";
     const string clock="M9,2 A7,7 0 1 0 9,16 A7,7 0 1 0 9,2 Z M9,5 V9 L12,11",pencil="M3,15 L4,11 12,3 15,6 7,14 Z",undo="M4,3 V7 H8 M4,7 A6,6 0 1 1 4,12",swap="M3,6 H14 L11,3 M15,12 H4 L7,15",drop="M4,14 H14";
     const string ticket="M2,4 H16 V7 A2,2 0 0 0 16,11 V14 H2 V11 A2,2 0 0 0 2,7 Z M11,5 V6 M11,8 V9 M11,11 V12";
     const string test="M3,4 L3,14 Q3,16 5,16 H14 Q16,16 16,14 V10 M3,4 Q3,2 5,2 H11 M7,8 L10,11 17,3";
@@ -49,7 +50,7 @@ internal partial class Dock : Window {
         var t=new TextBlock{Text=s,Foreground=B(hex),FontFamily=new FontFamily("Segoe UI Variable Text, Segoe UI"),
             FontSize=size,FontWeight=bold?FontWeights.SemiBold:FontWeights.Normal,VerticalAlignment=VerticalAlignment.Center,
             TextTrimming=TextTrimming.CharacterEllipsis,TextWrapping=TextWrapping.NoWrap};
-        TextOptions.SetTextFormattingMode(t,TextFormattingMode.Display);return t;
+        TextOptions.SetTextFormattingMode(t,scale==100?TextFormattingMode.Display:TextFormattingMode.Ideal);return t;
     }
     static StackPanel H(){return new StackPanel{Orientation=Orientation.Horizontal,VerticalAlignment=VerticalAlignment.Center};}
     static Grid G(params double[] widths){
@@ -164,7 +165,7 @@ internal partial class Dock : Window {
         var quick=Click(inner,label+". "+does,()=>{if(go!=null)Open(go);else if(compact)Toggle();},does);
         quick.Tag="head";buttons["head"]=quick;quick.Height=compact?46:52;quick.VerticalAlignment=VerticalAlignment.Center;Put(g,quick,0);
         var tools=H();
-        if(!compact)tools.Children.Add(Small("M3,9 h0.1 M9,9 h0.1 M15,9 h0.1","Options",MenuPage,3));
+        if(!compact)tools.Children.Add(Small(cog,"Settings",MenuPage,1.3));
         tools.Children.Add(Small(compact==Low?up:down,compact?"Show the full list":"Show the small strip",Toggle));
         if(!compact&&(preview||tray!=null))tools.Children.Add(Small(close,"Hide in the tray",Hide));
         Put(g,tools,1);
@@ -181,7 +182,10 @@ internal partial class Dock : Window {
         // The margin holds the shadow. It also keeps the card off the edges of the screen.
         var surface=G(-1);surface.Margin=new Thickness(Gap);
         Put(surface,Art.Card(skin),0);Put(surface,content,0);
-        return new Border{Width=mini?Narrow:Wide,Child=surface,SnapsToDevicePixels=true};
+        // The holder is scaled with its margin inside, so the shadow is not cut off.
+        double k=scale/100.0;var holder=G(-1);holder.Width=mini?Narrow:Wide;holder.Children.Add(surface);
+        if(scale!=100)holder.LayoutTransform=new ScaleTransform(k,k);
+        return new Border{Width=holder.Width*k,Child=holder,SnapsToDevicePixels=true};
     }
     Button TabButton(string name,int n,bool on){
         var g=G(-1);var t=T(name,13.5,on?white:muted,on);t.HorizontalAlignment=HorizontalAlignment.Center;Put(g,t,0);

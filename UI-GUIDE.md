@@ -15,7 +15,8 @@ You can restyle it at three levels. Start at level 1 and only go deeper when you
 
 ## Level 1: the Appearance page
 
-Open **Options** (`…`) in the header, then **Appearance**.
+Open the settings cog in the header. **Size** changes all of Relay from 80% to 150%.
+Then open **Appearance**.
 
 - **Same as Windows**: Light or Dark, as in the Windows settings. This is the default.
 - **Light, Dark**: always this theme.

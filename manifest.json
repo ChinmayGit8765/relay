@@ -1,8 +1,16 @@
 ﻿{
     "files":  [
                   {
+                      "file":  "source/Agents.cs",
+                      "lines":  292
+                  },
+                  {
                       "file":  "source/Appearance.cs",
-                      "lines":  109
+                      "lines":  134
+                  },
+                  {
+                      "file":  "source/Apps.cs",
+                      "lines":  180
                   },
                   {
                       "file":  "source/Artwork.cs",
@@ -10,7 +18,7 @@
                   },
                   {
                       "file":  "source/Face.cs",
-                      "lines":  213
+                      "lines":  217
                   },
                   {
                       "file":  "source/Locate.cs",
@@ -22,7 +30,7 @@
                   },
                   {
                       "file":  "source/Order.cs",
-                      "lines":  78
+                      "lines":  79
                   },
                   {
                       "file":  "source/Past.cs",
@@ -37,24 +45,32 @@
                       "lines":  135
                   },
                   {
+                      "file":  "source/Reach.cs",
+                      "lines":  25
+                  },
+                  {
                       "file":  "source/Recall.cs",
-                      "lines":  269
+                      "lines":  270
                   },
                   {
                       "file":  "source/Relay.cs",
-                      "lines":  413
+                      "lines":  425
                   },
                   {
                       "file":  "source/Sessions.cs",
-                      "lines":  328
+                      "lines":  343
                   },
                   {
                       "file":  "source/Switch.cs",
-                      "lines":  177
+                      "lines":  184
                   },
                   {
                       "file":  "tests/AppearanceChecks.cs",
-                      "lines":  39
+                      "lines":  40
+                  },
+                  {
+                      "file":  "tests/Detect.cs",
+                      "lines":  119
                   },
                   {
                       "file":  "tests/FakeClaude.cs",
@@ -66,15 +82,15 @@
                   },
                   {
                       "file":  "tests/LabUi.cs",
-                      "lines":  118
+                      "lines":  126
                   },
                   {
                       "file":  "tests/Regressions.cs",
-                      "lines":  246
+                      "lines":  247
                   },
                   {
                       "file":  "tests/Stories.cs",
-                      "lines":  156
+                      "lines":  160
                   }
               ],
     "cases":  [
@@ -379,6 +395,11 @@
                       "claim":  "Relay goes to the edge when you let go near it, and stays where it is elsewhere"
                   },
                   {
+                      "id":  "W04",
+                      "kind":  "NEW",
+                      "claim":  "The size goes up and down in steps, stops at both ends, and 0 is the normal size"
+                  },
+                  {
                       "id":  "T01",
                       "kind":  "FIXED",
                       "claim":  "Two themes with no file, a broken file keeps them, and a repaired file loads"
@@ -392,6 +413,86 @@
                       "id":  "T03",
                       "kind":  "NEW",
                       "claim":  "The look follows Windows until you choose one, and an old theme name follows Windows"
+                  },
+                  {
+                      "id":  "D01",
+                      "kind":  "NEW",
+                      "claim":  "Each command-line tool is known, and its app and helpers are not taken for it"
+                  },
+                  {
+                      "id":  "D02",
+                      "kind":  "NEW",
+                      "claim":  "Each app is known by its window, also an installed web app, and a browser tab or a console is not an app"
+                  },
+                  {
+                      "id":  "D03",
+                      "kind":  "NEW",
+                      "claim":  "An open app has one row at once, and its own session replaces that row"
+                  },
+                  {
+                      "id":  "D04",
+                      "kind":  "NEW",
+                      "claim":  "An open tool has a row before its first message, with the process that leads to its tab"
+                  },
+                  {
+                      "id":  "D05",
+                      "kind":  "FIXED",
+                      "claim":  "A session of the Claude app is not taken for a terminal"
+                  },
+                  {
+                      "id":  "D06",
+                      "kind":  "FIXED",
+                      "claim":  "Claude at its prompt with a background command shows its reply"
+                  },
+                  {
+                      "id":  "D07",
+                      "kind":  "FIXED",
+                      "claim":  "A new Codex chat without a message is idle"
+                  },
+                  {
+                      "id":  "D08",
+                      "kind":  "NEW",
+                      "claim":  "Antigravity: a tool call is work, an answer without one is a reply, a failed step is not a failed turn"
+                  },
+                  {
+                      "id":  "D09",
+                      "kind":  "NEW",
+                      "claim":  "An Antigravity CLI session shows while its process runs, and an old presence file proves nothing"
+                  },
+                  {
+                      "id":  "D10",
+                      "kind":  "NEW",
+                      "claim":  "Antigravity folder names become Windows paths"
+                  },
+                  {
+                      "id":  "D11",
+                      "kind":  "NEW",
+                      "claim":  "Grok: a permission that waits two seconds needs you, a quick one does not"
+                  },
+                  {
+                      "id":  "D12",
+                      "kind":  "NEW",
+                      "claim":  "Grok sessions come from its list, and a line with a dead or reused process stays out"
+                  },
+                  {
+                      "id":  "D13",
+                      "kind":  "NEW",
+                      "claim":  "Gemini CLI: a request is work, an answer is a reply, a tool call is not the end"
+                  },
+                  {
+                      "id":  "D14",
+                      "kind":  "NEW",
+                      "claim":  "With two tools open and no proof, Relay does not guess the process"
+                  },
+                  {
+                      "id":  "D15",
+                      "kind":  "NEW",
+                      "claim":  "Windows tells which process holds a file, and lists processes with their command lines"
+                  },
+                  {
+                      "id":  "D16",
+                      "kind":  "NEW",
+                      "claim":  "The Antigravity list of conversations gives titles and hides helpers, and no file is left next to it"
                   }
               ]
 }

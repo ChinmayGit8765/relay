@@ -15,6 +15,7 @@ internal partial class Dock {
     }
     internal void Pick(string theme){Appearance();ChooseStyle(theme);Back();}
     internal void Options(){MenuPage();}
+    internal double WideAt(int step){Resize(step);var w=((FrameworkElement)Content).Width;return Math.Round(w);}
     internal void Inspect(string root){
         Appearance();Snapshot(Path.Combine(root,"appearance.png"));
         ChooseStyle("Light");Back();Snapshot(Path.Combine(root,"light.png"));
