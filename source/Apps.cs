@@ -133,9 +133,9 @@ internal static class Apps {
     }
 
     static World last;static DateTime looked;
-    // Called from the scan worker only. A look costs a few milliseconds, so it is used for four seconds.
+    // Called from the scan worker only. A look costs a few milliseconds, so it is used for eight seconds.
     internal static World Look(){
-        if(last!=null&&DateTime.UtcNow-looked<TimeSpan.FromSeconds(4)&&DateTime.UtcNow>=looked)return last;
+        if(last!=null&&DateTime.UtcNow-looked<TimeSpan.FromSeconds(8)&&DateTime.UtcNow>=looked)return last;
         var world=new World{Holders=Holders};var all=Processes();
         Func<int,Proc> get=id=>{Proc p;return all.TryGetValue(id,out p)?p:null;};
         foreach(var p in all.Values.Where(p=>Likely(p.Name)&&p.Born!=0)){

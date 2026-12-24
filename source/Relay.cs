@@ -85,7 +85,7 @@ internal partial class Dock : Window {
             if(tray!=null)tray.Dispose();
         };
         // The list was held still under the pointer. Catch up when the pointer leaves.
-        MouseLeave+=(s,e)=>{if(!page&&!Held)Render(true);};
+        MouseLeave+=(s,e)=>{if(!page&&!Held)Render(target!=Order.Next(visible,last));}; // draws only when something is different
         Deactivated+=(s,e)=>{bool had=keys;keys=false;if(had&&!page&&!Held)Render(true);};
         MouseRightButtonUp+=(s,e)=>{if(!e.Handled)MenuPage();};
         PreviewKeyDown+=OnKey;Drags();
@@ -202,8 +202,9 @@ internal partial class Dock : Window {
         if(tray!=null)tray.Text="Relay  ·  "+next.Count(x=>Order.Rank(x)==0)+" waiting  ·  "+next.Count(x=>x.State==Phase.Ready)+" ready";
         if(page)return;
         if(!force&&Held&&visible.Count!=0)next=Order.Hold(visible,next);
-        string sig=String.Join(";",next.Select(x=>x.Stamp+x.Title+x.Detail+x.Gone+AgeText(x.Since)+(compact?"":LineFor(x)+(opened.Contains(x.Key)&&stories.ContainsKey(x.Id)?stories[x.Id].Happened.GetHashCode()+"/"+stories[x.Id].Made.Count:""))+(x.Plan==null?"":x.Plan.Count)))+warning+loading+
-            (past?pastRead+String.Join(";",earlier.Select(x=>x.Id+Ago(x.Last)+x.Line)):"");
+        string sig=String.Join(";",next.Select(x=>x.Stamp+x.Title+x.Detail+x.Gone+(compact?"":LineFor(x)+(opened.Contains(x.Key)&&stories.ContainsKey(x.Id)?stories[x.Id].Happened.GetHashCode()+"/"+stories[x.Id].Made.Count:""))+(x.Plan==null?"":x.Plan.Count)))+warning+loading+
+            DateTime.UtcNow.ToString("HHmm")+ // all ages are drawn again together, once a minute
+            (past?pastRead+String.Join(";",earlier.Select(x=>x.Id+x.Line)):"");
         if(!force&&sig==lastFace)return;
         if(!force&&Mouse.LeftButton==MouseButtonState.Pressed&&IsMouseOver)return;
         visible=next;lastFace=sig;

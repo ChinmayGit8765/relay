@@ -239,10 +239,11 @@ internal class Reader {
     readonly Dictionary<string,string> names=new Dictionary<string,string>();
     internal string NameOf(string id){string n;return names.TryGetValue(id,out n)?n:"";}
     DateTime indexDate,scanAfter;
-    internal Session ReadLog(string file,string id,DateTime changed){
-        Log log;if(!logs.TryGetValue(file,out log))logs[file]=log=new Log();
-        long length=new FileInfo(file).Length;
-        if(log.Ignore||length==log.Length)return log.Raw;
+    internal int Known{get{return logs.Count;}}
+    // Most logs did not change since the last look, so one question to Windows must be enough for each.
+    Session ReadLog(FileInfo info,Log log,string id){
+        string file=info.FullName;long length=info.Length;DateTime changed=info.LastWriteTimeUtc;
+        if(length==log.Length)return log.Raw;
         if(log.Head==null){
             string head=Chunk(file,4096,false);
             if(head.IndexOf('\n')<0&&head.Length<1024&&length<1024)return null; // first record is still being written
@@ -313,18 +314,21 @@ internal class Reader {
             scanAfter=now.AddSeconds(25);
         }
         foreach(var day in new[]{DateTime.Today,now.Date}.Distinct()){
-            string dir=Path.Combine(root,day.ToString("yyyy/MM/dd",CultureInfo.InvariantCulture));
-            if(Directory.Exists(dir))foreach(var file in Directory.GetFiles(dir,"rollout-*.jsonl"))if(!logs.ContainsKey(file))logs[file]=new Log();
+            // The same form of path as in the scan above. Another form listed each log of today twice.
+            var dir=new DirectoryInfo(Path.Combine(root,day.ToString("yyyy",CultureInfo.InvariantCulture),day.ToString("MM",CultureInfo.InvariantCulture),day.ToString("dd",CultureInfo.InvariantCulture)));
+            if(dir.Exists)foreach(var file in dir.EnumerateFiles("rollout-*.jsonl"))if(!logs.ContainsKey(file.FullName))logs[file.FullName]=new Log();
         }
         foreach(string file in logs.Keys.ToArray()){
-            Session raw=null;
+            Session raw=null;var log=logs[file];
+            if(log.Ignore)continue; // a helper thread, not a chat
             try{
                 Guid id;
                 if(file.Length<42||!Guid.TryParseExact(file.Substring(file.Length-42,36),"D",out id))continue;
-                if(!File.Exists(file)){logs.Remove(file);continue;}
-                raw=ReadLog(file,id.ToString(),File.GetLastWriteTimeUtc(file));
-            }catch(IOException){raw=logs[file].Raw;}catch(UnauthorizedAccessException){raw=logs[file].Raw;}
-            catch{raw=logs[file].Raw;Warning="A Codex chat could not be read";} // one bad log must not hide the others
+                var info=new FileInfo(file);
+                if(!info.Exists){logs.Remove(file);continue;}
+                raw=ReadLog(info,log,id.ToString());
+            }catch(IOException){raw=log.Raw;}catch(UnauthorizedAccessException){raw=log.Raw;}
+            catch{raw=log.Raw;Warning="A Codex chat could not be read";} // one bad log must not hide the others
             Session row=Age(raw,now);
             if(row==null)continue;
             string name;if(names.TryGetValue(row.Id,out name))row.Name=name;

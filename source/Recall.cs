@@ -162,9 +162,21 @@ internal sealed class Recall {
         foreach(var gone in cache.Keys.Where(k=>!next.ContainsKey(k)).ToList())cache.Remove(gone);
         files=next;
     }
+    readonly Dictionary<string,KeyValuePair<DateTime,int>> missing=new Dictionary<string,KeyValuePair<DateTime,int>>(); // id -> next search, seconds waited
+    internal int Misses;
     Story Get(string id,bool claude){
         FileInfo f;
-        if(!files.TryGetValue(id,out f)){List(true);if(!files.TryGetValue(id,out f))return null;}
+        if(!files.TryGetValue(id,out f)){
+            // A new session gets its log soon. One that has none for long is looked for less and less.
+            KeyValuePair<DateTime,int> miss;missing.TryGetValue(id,out miss);
+            if(DateTime.UtcNow<miss.Key)return null;
+            List(true);
+            if(!files.TryGetValue(id,out f)){
+                int wait=Math.Min(120,Math.Max(6,miss.Value*2));if(missing.Count>200)missing.Clear();
+                missing[id]=new KeyValuePair<DateTime,int>(DateTime.UtcNow.AddSeconds(wait),wait);Misses++;return null;
+            }
+            missing.Remove(id);
+        }
         try{
             var s=Read(f.FullName,id,claude);if(s==null)return null;
             if(!claude)s.Title=reader.NameOf(id);

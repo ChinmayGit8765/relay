@@ -95,6 +95,12 @@ internal static partial class Regressions {
             var a=Self(2);var b=new Proc{Pid=a.Pid+1,Born=a.Born};Func<Session> s=()=>new Session{Id=Id(),Host="Codex CLI",Changed=t,Since=t};
             var two=Agents.Attach(new List<Session>{s(),s()},new List<Proc>{a,b},f=>new int[0],true);var one=Agents.Attach(new List<Session>{s()},new List<Proc>{a},f=>new int[0],true);
             return two.Count==2&&two.All(x=>x.Pid==0)&&one[0].Pid==a.Pid;});
+        // ---- work that must not repeat ----
+        Case("C01","FIXED","A Codex log of today is listed once","FIXED: two forms of one path listed it twice, and Relay read it again every 25 seconds.",()=>{
+            var r=Fresh();string id=Id();File.WriteAllText(LogFile(id,DateTime.Today),Head(id)+"\n"+Ev(t,"task_started"));
+            return r.Scan().Count==1&&r.Known==1&&r.Scan().Count==1&&r.Known==1;});
+        Case("C02","FIXED","A session without a log does not start a search at each look","FIXED: one old session made Relay search all folders about nine times a minute.",()=>{
+            var r=Fresh();var recall=new Recall(r);var x=new Session{Id=Id(),Host="Claude Code"};for(int i=0;i<5;i++)recall.Live(new[]{x});return recall.Misses==1;});
         // ---- the real calls, on this PC ----
         Case("D15","NEW","Windows tells which process holds a file, and lists processes with their command lines","",()=>{
             string f=Path.Combine(box,"held.txt");Directory.CreateDirectory(box);int me;using(var p=Process.GetCurrentProcess())me=p.Id;

@@ -157,7 +157,7 @@ Relay started as a one-day experiment where **Codex** and **Claude Code** built,
 | CPU at rest with real active sessions | `3.6%` | **`0.3%`** |
 | Window drift when toggling compact strip near screen edge (`U01`) | `+384 px` | **`0 px`** |
 
-The CPU row is from 2.0. On a busier PC with about 650 processes, 2.3 used 1.3% to 2.2% of one core in four of five one-minute runs, the same as the version before it. One run used 14%, and the cause is not known.
+The CPU row is from 2.0. On a busier PC with 8 open AI apps and tools, the version after 2.3 used 2.5% of one core on average in five one-minute runs. 2.3 used 7.5% at the same time. When the pointer went over the list and away 20 times in 30 seconds, the new version used 4.7% and 2.3 used 81%.
 
 Full proof and raw test logs live in [`FINDINGS.md`](FINDINGS.md), [`Changes.md`](Changes.md), and [`ARCHITECTURE.md`](ARCHITECTURE.md).
 
