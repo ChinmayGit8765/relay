@@ -1,3 +1,8 @@
+# What changed in Relay 2.4
+
+- **Size:** Settings has a size from 80% to 150%. `Ctrl` + mouse wheel and `Ctrl` with `+`, `-` or `0` do the same.
+- **Settings cog:** the open panel has a cog. It replaces the three dots. The tray menu has the same name.
+
 # What changed in Relay 2.3
 
 - **Look:** this branch is the Path of Exile mod. It has the frame, the gems and the four themes on top of Relay 2.3.
@@ -5,6 +10,9 @@
 - **Size:** both tabs and all pages have the same height, so the tabs do not move.
 - **Tray:** a click shows or hides Relay. A right-click opens a normal menu.
 - **Appearance** moved from the header to Options.
+- **Apps and tools:** every open AI app and command-line tool has a row: Claude, ChatGPT, Codex, Antigravity, Gemini and Grok. Without a session to show, the row says `Open`.
+- Antigravity, Gemini CLI and Grok CLI sessions show their state.
+- A session of the Claude app opens the Claude app, not a terminal.
 
 # What changed in Relay 2.2
 

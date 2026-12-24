@@ -13,6 +13,7 @@ namespace Relay {
 // Draws the list, the strip and the small parts they share. No state changes here.
 internal partial class Dock : Window {
     const string down="M3,6 L9,12 15,6",up="M3,12 L9,6 15,12",arrow="M4,14 L14,4 M5,4 H14 V13";
+    const string cog="M7.6,3.6 L7.8,1.2 L10.2,1.2 L10.4,3.6 L11.8,4.2 L13.6,2.6 L15.4,4.4 L13.8,6.2 L14.4,7.6 L16.8,7.8 L16.8,10.2 L14.4,10.4 L13.8,11.8 L15.4,13.6 L13.6,15.4 L11.8,13.8 L10.4,14.4 L10.2,16.8 L7.8,16.8 L7.6,14.4 L6.2,13.8 L4.4,15.4 L2.6,13.6 L4.2,11.8 L3.6,10.4 L1.2,10.2 L1.2,7.8 L3.6,7.6 L4.2,6.2 L2.6,4.4 L4.4,2.6 L6.2,4.2 Z M9,6.4 A2.6,2.6 0 1 0 9,11.6 A2.6,2.6 0 1 0 9,6.4 Z";
     const string clock="M9,2 A7,7 0 1 0 9,16 A7,7 0 1 0 9,2 Z M9,5 V9 L12,11",pencil="M3,15 L4,11 12,3 15,6 7,14 Z",undo="M4,3 V7 H8 M4,7 A6,6 0 1 1 4,12",swap="M3,6 H14 L11,3 M15,12 H4 L7,15",drop="M4,14 H14";
     const string ticket="M2,4 H16 V7 A2,2 0 0 0 16,11 V14 H2 V11 A2,2 0 0 0 2,7 Z M11,5 V6 M11,8 V9 M11,11 V12";
     const string test="M3,4 L3,14 Q3,16 5,16 H14 Q16,16 16,14 V10 M3,4 Q3,2 5,2 H11 M7,8 L10,11 17,3";
@@ -49,7 +50,7 @@ internal partial class Dock : Window {
         var t=new TextBlock{Text=s,Foreground=B(hex),FontFamily=new FontFamily("Segoe UI Variable Text, Segoe UI"),
             FontSize=size,FontWeight=bold?FontWeights.SemiBold:FontWeights.Normal,VerticalAlignment=VerticalAlignment.Center,
             TextTrimming=TextTrimming.CharacterEllipsis,TextWrapping=TextWrapping.NoWrap};
-        TextOptions.SetTextFormattingMode(t,TextFormattingMode.Display);return t;
+        TextOptions.SetTextFormattingMode(t,scale==100?TextFormattingMode.Display:TextFormattingMode.Ideal);return t;
     }
     static StackPanel H(){return new StackPanel{Orientation=Orientation.Horizontal,VerticalAlignment=VerticalAlignment.Center};}
     static Grid G(params double[] widths){
@@ -84,7 +85,7 @@ internal partial class Dock : Window {
     string LineFor(Session x){
         Story s;if(!stories.TryGetValue(x.Id,out s))return x.Host;
         string text=x.State==Phase.Ask&&s.Need!=""?Talk.First(s.Need):x.State==Phase.Busy?s.Asked:s.Line;
-        return text==""?x.Host:text;
+        return text==""?x.Host:x.Host+"  ·  "+text;
     }
     double RowHeight{get{return (smallRows?44:54)+(largerText?5:0);}}
     FrameworkElement Row(Session item,int number,bool sample=false){
@@ -120,7 +121,7 @@ internal partial class Dock : Window {
         if(plan!=null)text.Children.Add(Art.Meter(skin,plan,color,largeBars?14:10));
         Put(g,text,1);
         if(sample)return g;
-        var btn=Click(g,item.Title+", "+item.Label+", "+Spoken(item.Since)+", "+item.Host+", "+item.Place+(plan==null?"":", "+plan.Spoken),()=>Open(item),
+        var btn=Click(g,item.Title+", "+item.Label+", "+Spoken(item.Since)+", "+item.Host+(item.Place==item.Host?"":", "+item.Place)+(plan==null?"":", "+plan.Spoken),()=>Open(item),
             item.Title+"\n"+item.Host+", "+item.Label.ToLowerInvariant()+" since "+item.Since.ToLocalTime().ToString("HH:mm")+"\n"+item.Folder);
         btn.Tag=item.Key;buttons[item.Key]=btn;
         btn.PreviewMouseRightButtonUp+=(s,e)=>{e.Handled=true;if(!item.Gone)RowMenu(item);};
@@ -168,7 +169,7 @@ internal partial class Dock : Window {
         string does=go!=null?"Go to "+go.Title:compact?"Show the full list":"Nothing waits for you";
         var quick=Click(inner,label+". "+does,()=>{if(go!=null)Open(go);else if(compact)Toggle();},does);
         quick.Tag="head";buttons["head"]=quick;quick.Height=compact?62:60;Put(g,quick,1);
-        if(!compact)Put(g,Small("M3,9 h0.1 M9,9 h0.1 M15,9 h0.1","Options",MenuPage,3),2);
+        if(!compact)Put(g,Small(cog,"Settings",MenuPage,1.3),2);
         Put(g,Small(compact==Low?up:down,compact?"Show the full list":"Show the small strip",Toggle),compact?4:3);
         if(!compact&&(preview||tray!=null))Put(g,Small(close,"Hide in the tray",Hide),4);
         g.Background=Brushes.Transparent;
@@ -186,7 +187,10 @@ internal partial class Dock : Window {
         Put(surface,Art.Frame(skin,mini),0);
         if(content is FrameworkElement)((FrameworkElement)content).Margin=new Thickness(0,skin.Ornate?3:0,0,mini?5:3);
         Put(surface,content,0);
-        return new Border{Width=mini?Narrow:Wide,Child=surface,SnapsToDevicePixels=true};
+        // The holder is scaled with its margin inside, so the shadow is not cut off.
+        double k=scale/100.0;var holder=G(-1);holder.Width=mini?Narrow:Wide;holder.Children.Add(surface);
+        if(scale!=100)holder.LayoutTransform=new ScaleTransform(k,k);
+        return new Border{Width=holder.Width*k,Child=holder,SnapsToDevicePixels=true};
     }
     Button TabButton(string name,int n,bool on){
         var g=G(-1);var t=T(name,13.5,on?skin.Metal:muted,true);t.HorizontalAlignment=HorizontalAlignment.Center;Put(g,t,0);
@@ -205,7 +209,7 @@ internal partial class Dock : Window {
             if(past)PastList(list);
             else if(rows.Count==0){
                 var title=T(loading?"Looking for sessions":"No sessions are open",15,white,true);title.Margin=new Thickness(13,14,6,3);list.Children.Add(title);
-                var desc=T(loading?"This takes a moment.":"Start Claude Code or a Codex chat. It shows here.",13,muted);desc.Margin=new Thickness(13,0,6,15);list.Children.Add(desc);
+                var desc=T(loading?"This takes a moment.":"Open an AI app or its command-line tool. It shows here.",13,muted);desc.Margin=new Thickness(13,0,6,15);list.Children.Add(desc);
             }else{int n=0;foreach(var x in rows){if(n!=0)list.Children.Add(new Border{Height=1,Background=B(line),Opacity=.32,Margin=new Thickness(55,0,11,0)});list.Children.Add(Row(x,++n));}}
             if(!String.IsNullOrWhiteSpace(warning)){var alert=T(warning,13,gold);alert.Margin=new Thickness(13,5,8,7);list.Children.Add(alert);}
             var scroller=Scroll(list,Room);scroller.Margin=new Thickness(0,0,0,7);

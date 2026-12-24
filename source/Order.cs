@@ -31,6 +31,7 @@ internal static class Order {
         return next.OrderBy(Rank).ThenBy(x=>x.State==Phase.Ready?-x.Since.Ticks:x.Since.Ticks).ToList();
     }
     internal static bool Shown(Session x,DateTime now){
+        if(x.Open||x.Live)return true; // it runs now
         TimeSpan age=now-x.Since;
         switch(x.State){
             case Phase.Busy:case Phase.Ask:return true;

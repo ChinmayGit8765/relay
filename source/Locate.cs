@@ -83,7 +83,7 @@ internal static class Locate {
             // No owner window: another terminal app, an elevated one, or a session with no process id.
             result.Choices=Switch.Tabs(windows);
             result.Target=result.Choices.FirstOrDefault(t=>t.Key==pinned);result.How="remembered";
-            if(result.Target==null&&x.Claude){result.Target=ByTitle(result.Choices,title==""?x.Name:title);result.How="title";}
+            if(result.Target==null&&(x.Claude||title!="")){result.Target=ByTitle(result.Choices,title==""?x.Name:title);result.How="title";}
             return result;
         }
         Switch.Raise(home); // the right window comes forward at once, the tab follows

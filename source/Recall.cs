@@ -126,9 +126,10 @@ internal sealed class Recall {
 
     internal Dictionary<string,Story> Live(IEnumerable<Session> rows){
         var found=new Dictionary<string,Story>();
-        foreach(var x in rows){var s=Get(x.Id,x.Claude);if(s!=null)found[x.Id]=s;}
+        foreach(var x in rows){var s=x.Told!=null?Tell(x.Told):x.Claude||x.Codex?Get(x.Id,x.Claude):null;if(s!=null)found[x.Id]=s;}
         return found;
     }
+    Story Tell(Story s){s.Project=Talk.Project(s.Folder,new string[0],home);return s.Copy();}
     internal List<Story> Past(ICollection<string> live,DateTime since,int max){
         List(false);
         var list=new List<Story>();

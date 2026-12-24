@@ -15,7 +15,8 @@ You can restyle it at three levels. Start at level 1 and only go deeper when you
 
 ## Level 1: the palette menu
 
-Open **Options** (`…`) in the header, then **Appearance**.
+Open the settings cog in the header. **Size** changes all of Relay from 80% to 150%.
+Then open **Appearance**.
 
 - **Ember, Frost, Dusk, Graphite**: the four built-in themes. Ember is the default.
 - **Smaller rows**: shorter rows, so more sessions fit.

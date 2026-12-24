@@ -14,7 +14,7 @@ using Forms=System.Windows.Forms;
 
 [assembly:System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.8",FrameworkDisplayName=".NET Framework 4.8")]
 [assembly:System.Reflection.AssemblyTitle("Relay")]
-[assembly:System.Reflection.AssemblyVersion("2.3.0.0")]
+[assembly:System.Reflection.AssemblyVersion("2.4.0.0")]
 
 namespace Relay {
 // The window: polling, input, pages and the trip to a session. Face.cs draws it.
@@ -48,6 +48,8 @@ internal partial class Dock : Window {
 
     internal Dock(bool testMode){
         preview=testMode;recall=new Recall(reader);
+        // A test sees its own records only. RELAY_APPS=1 adds the real apps and tools of this PC.
+        if(!preview&&(String.IsNullOrWhiteSpace(profile)||Environment.GetEnvironmentVariable("RELAY_APPS")=="1"))reader.Look=global::Relay.Apps.Look;
         Title="Relay";WindowStyle=WindowStyle.None;AllowsTransparency=true;Background=Brushes.Transparent;
         SizeToContent=SizeToContent.WidthAndHeight;ResizeMode=ResizeMode.NoResize;Topmost=true;
         ShowInTaskbar=!preview;ShowActivated=false;UseLayoutRounding=true;
@@ -65,7 +67,7 @@ internal partial class Dock : Window {
                 tray.MouseClick+=(o,m)=>{if(m.Button==Forms.MouseButtons.Left)Dispatcher.BeginInvoke(new Action(()=>{if(IsVisible&&Topmost)Hide();else Reveal();}));};
                 var menu=new Forms.ContextMenuStrip();
                 menu.Items.Add("Show Relay",null,(o,m)=>Dispatcher.BeginInvoke(new Action(Reveal)));
-                menu.Items.Add("Options",null,(o,m)=>Dispatcher.BeginInvoke(new Action(()=>{Reveal();MenuPage();})));
+                menu.Items.Add("Settings",null,(o,m)=>Dispatcher.BeginInvoke(new Action(()=>{Reveal();MenuPage();})));
                 menu.Items.Add(new Forms.ToolStripSeparator());
                 menu.Items.Add("Quit Relay",null,(o,m)=>Dispatcher.BeginInvoke(new Action(Close)));
                 tray.ContextMenuStrip=menu;
@@ -87,6 +89,7 @@ internal partial class Dock : Window {
         Deactivated+=(s,e)=>{bool had=keys;keys=false;if(had&&!page&&!Held)Render(true);};
         MouseRightButtonUp+=(s,e)=>{if(!e.Handled)MenuPage();};
         PreviewKeyDown+=OnKey;Drags();
+        PreviewMouseWheel+=(s,e)=>{if(Keyboard.Modifiers==ModifierKeys.Control){Resize(e.Delta>0?1:-1);e.Handled=true;}};
     }
     // Written only under a test profile. Holds row keys and timings, no titles and no text.
     internal static void Trace(string s){if(!String.IsNullOrWhiteSpace(profile))try{Directory.CreateDirectory(folder);File.AppendAllText(Path.Combine(folder,"trace.txt"),DateTime.Now.ToString("HH:mm:ss.fff ")+s+"\r\n");}catch{}}
@@ -95,7 +98,12 @@ internal partial class Dock : Window {
     void OnKey(object sender,KeyEventArgs e){
         var key=e.Key==Key.System?e.SystemKey:e.Key;
         if(key==Key.Escape){if(page)Up();else if(!compact&&past)Tab(false);else if(!compact)Toggle();else if(tray!=null)Hide();e.Handled=true;return;}
-        if(Keyboard.FocusedElement is TextBox||page)return;
+        if(Keyboard.FocusedElement is TextBox)return;
+        if(Keyboard.Modifiers==ModifierKeys.Control||Keyboard.Modifiers==(ModifierKeys.Control|ModifierKeys.Shift)){
+            int step=key==Key.OemPlus||key==Key.Add?1:key==Key.OemMinus||key==Key.Subtract?-1:0;
+            if(step!=0||key==Key.D0||key==Key.NumPad0){Resize(step);e.Handled=true;return;}
+        }
+        if(page)return;
         var focused=Keyboard.FocusedElement as FrameworkElement;
         var row=focused==null?null:visible.FirstOrDefault(x=>x.Key==focused.Tag as string);
         if(row!=null&&(key==Key.Apps||(key==Key.F10&&Keyboard.Modifiers==ModifierKeys.Shift))){RowMenu(row);e.Handled=true;return;}
@@ -153,7 +161,7 @@ internal partial class Dock : Window {
     }
     void Toggle(){compact=!compact;past=false;scroll=0;Back();Save();}
     void Up(){if(parent!=null)parent();else Back();}
-    void Back(){sequence++;page=false;styling=false;Render(true);}
+    void Back(){sequence++;page=false;styling=sizing=false;Render(true);}
 
     // ---- polling ----
     async void Poll(){
@@ -220,7 +228,7 @@ internal partial class Dock : Window {
     // ---- pages ----
     StackPanel options;
     void Page(string title,string sub=null){
-        page=true;styling=false;parent=null;sequence++;pageOpened=DateTime.UtcNow;
+        page=true;styling=sizing=false;parent=null;sequence++;pageOpened=DateTime.UtcNow;
         var container=new StackPanel();
         var h=G(40,-1);h.Height=50;h.Margin=new Thickness(8,0,16,0);
         Put(h,Small("M11,3 L5,9 11,15","Back",Up),0);var name=T(title,16,white,true);name.Margin=new Thickness(4,0,0,0);Put(h,name,1);
@@ -229,7 +237,8 @@ internal partial class Dock : Window {
         if(sub!=null){
             var note=T(sub,13,muted);note.TextWrapping=TextWrapping.Wrap;note.Margin=new Thickness(10,5,10,9);options.Children.Add(note);
         }
-        pageScroll=Scroll(options,Room);pageScroll.Margin=new Thickness(0,0,0,8);container.Children.Add(pageScroll);
+        pageScroll=Scroll(options,Room+50); // a page has no tabs, so its list is higher
+        pageScroll.Margin=new Thickness(0,0,0,8);container.Children.Add(pageScroll);
         Put(Shell(container,false),Wide);
         Dispatcher.BeginInvoke(DispatcherPriority.Loaded,new Action(()=>{
             Lay();if(IsActive&&!(Keyboard.FocusedElement is TextBox)){var first=options.Children.OfType<Button>().FirstOrDefault();if(first!=null)first.Focus();}
@@ -250,9 +259,10 @@ internal partial class Dock : Window {
         var b=Click(g,title+(on?", on":", off"),act);b.Tag="flag"+title;buttons["flag"+title]=b;options.Children.Add(b);
     }
     void MenuPage(){
-        Page("Relay",(nextHot?"Ctrl+Alt+N  go to the next session that waits\n":"")+(showHot?"Ctrl+Alt+R  show Relay, then 1 to 9":"Ctrl+Alt+R is in use by another app. Use the tray icon."));
+        Page("Settings",(nextHot?"Ctrl+Alt+N  go to the next session that waits\n":"")+(showHot?"Ctrl+Alt+R  show Relay, then 1 to 9":"Ctrl+Alt+R is in use by another app. Use the tray icon."));
         Choice(compact?"Show the full list":"Show the small strip",Toggle,compact==Low?up:down);
         Choice("See previous sessions",()=>{compact=false;page=false;Tab(true);},clock);
+        sizing=true;SizeRow();
         Choice("Appearance",Appearance,paint);
         Flag("Always on top",Topmost,()=>{Topmost=!Topmost;Save();MenuPage();Refocus("flagAlways on top");},pinIcon);
         if(hidden.Count>0)Choice("Bring back hidden sessions",()=>{hidden.Clear();Back();},undo);
@@ -261,6 +271,7 @@ internal partial class Dock : Window {
         Choice("Quit Relay",Close,close);
     }
     void RowMenu(Session x){
+        if(x.Open){OpenMenu(x);return;}
         Story s;string key=stories.TryGetValue(x.Id,out s)?s.Ticket:"",named=key.Substring(key.LastIndexOf('/')+1);
         Page(x.Title,x.Folder);
         Choice("Go to this session",()=>Open(x),arrow);
@@ -268,7 +279,7 @@ internal partial class Dock : Window {
         Choice("Test this work",()=>Brief(false,x),test,"Starts a test plan in "+Assistant+".");
         StepChoices(x);
         Choice("Rename",()=>Rename(x),pencil);
-        if(x.Claude||x.Host=="Codex CLI")Choice("Choose its terminal tab",()=>Find(x),terminal);
+        if(x.Terminal)Choice("Choose its terminal tab",()=>Find(x),terminal);
         Choice("Hide until something changes",()=>{hidden.Add(x.Stamp);foreach(var t in rows.Where(t=>t.Key==x.Key))hidden.Add(t.Stamp);Back();},close);
         if(key=="")Choice("Draft a ticket update",()=>Brief(true,x),ticket,"No ticket seen here. "+Assistant+" asks for the link.");
         Choice("Use "+(claudeBrief?"Codex":"Claude")+" for drafts and tests",()=>{claudeBrief=!claudeBrief;Save();RowMenu(x);},swap);
@@ -293,7 +304,7 @@ internal partial class Dock : Window {
     }
     async void Apps(){
         int token=++sequence;
-        var groups=await Task.Run(()=>new[]{"ChatGPT","Claude"}.ToDictionary(g=>g,g=>Switch.Windows(g)));
+        var groups=await Task.Run(()=>global::Relay.Apps.Windowed.ToDictionary(g=>g,g=>Switch.Windows(g)));
         if(token!=sequence)return;
         Page("Go to another window");
         Choice("Terminal tabs",()=>Find(null),terminal);
@@ -317,7 +328,8 @@ internal partial class Dock : Window {
         if(x.Gone){Back();return;}
         last=x.Key;Trace("open "+x.Key);
         string pinned;bound.TryGetValue(x.Key,out pinned);
-        if(!x.Claude&&x.Host!="Codex CLI"){
+        if(!x.Terminal&&!x.Codex){Bring(x);return;}
+        if(!x.Terminal){
             if(!Switch.Launch(Switch.ThreadLink(x.Id))){Apps();return;}
             // Windows accepts the link before the app shows. Count the reply as read only when the app is in front.
             int link=++sequence;
@@ -367,7 +379,7 @@ internal partial class Dock : Window {
         int token=++sequence;
         var desktop=await Task.Run(()=>{
             if(list==null)list=Switch.Windows("Terminal");
-            return x!=null&&x.Claude?Switch.Windows("Claude"):new List<Target>();
+            return x!=null&&x.Claude?Switch.Windows(global::Relay.Apps.ClaudeApp):new List<Target>();
         });
         if(token!=sequence)return;
         Page(x==null?"Terminal tabs":"Choose a tab",list.Count==0?"No terminal window is open.":note);if(x!=null&&visible.Any(v=>v.Key==x.Key))parent=()=>RowMenu(x);
@@ -377,7 +389,7 @@ internal partial class Dock : Window {
             string where=t.Tab==null?t.App:"Tab "+(mates.IndexOf(t)+1)+(windowsSeen.Count>1?", window "+(windowsSeen.IndexOf(t.Handle)+1):"");
             Choice(t.Title,()=>{t.Chosen=true;Arrive(t,x,true);},t.Tab==null?windows:terminal,where);
         }
-        if(x!=null&&!x.Claude)Choice("Open in Codex",()=>{bound.Remove(x.Key);Start(Switch.ThreadLink(x.Id));});
+        if(x!=null&&x.Codex)Choice("Open in Codex",()=>{bound.Remove(x.Key);Start(Switch.ThreadLink(x.Id));});
         foreach(var w in desktop){var t=w;Choice(t.Title,()=>{t.Chosen=true;Arrive(t,x,false);},windows,"Claude Desktop");}
     }
 

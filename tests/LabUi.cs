@@ -22,7 +22,7 @@ static partial class Lab {
         {"U05","FIXED: no moving stripes. Nothing moves when nothing changes."},
         {"U06","FIXED: the themes are inside the program."},
         {"U07","FIXED: Relay can be dragged from any place. Only small gaps worked before."},
-        {"U08","NEW: pins are saved."},{"U09","NEW: tested with a stand-in, not with a real session."},{"U10","NEW: closed Claude and Codex sessions, with a recap."},{"U11","GUARD"}};
+        {"U08","NEW: pins are saved."},{"U09","NEW: tested with a stand-in, not with a real session."},{"U10","NEW: closed Claude and Codex sessions, with a recap."},{"U11","GUARD"},{"U12","NEW: the size is saved."}};
     static void Ui(string id,string claim,bool ok,string facts){Case(id,claim,ok,facts);if(!old)Say("         "+uiNotes[id]);}
     static R Frame(){R r;GetWindowRect(new IntPtr(widget.Current.NativeWindowHandle),out r);return r;}
     static AutomationElement Button(string start){AutomationElement b=null;Wait(()=>(b=Buttons().FirstOrDefault(x=>x.Current.Name.StartsWith(start)||x.Current.Name.Contains(" \u00b7 "+start)))!=null,4000);return b;}
@@ -85,7 +85,7 @@ static partial class Lab {
         start(exe,view0(work.Left+260*k,work.Top+60*k,false));
         if(!locked){
         // Focus after a theme change.
-        if(!old)Do("Options");Do("Appearance");string look="Frost";var frost=Button(look);
+        if(!old)Do("Settings");Do("Appearance");string look="Frost";var frost=Button(look);
         Click(frost);Thread.Sleep(500);
         string focus="";Wait(()=>(focus=AutomationElement.FocusedElement.Current.Name).StartsWith(look),1500);
         Ui("U03","After a theme change the keyboard is still on that theme",focus.StartsWith(look),"focus on "+(AutomationElement.FocusedElement.Current.ProcessId==relay.Id?focus:"another app"));
@@ -108,8 +108,16 @@ static partial class Lab {
         Esc();Away();Thread.Sleep(1500);
         relay.Refresh();var cpu=relay.TotalProcessorTime;Thread.Sleep(15000);relay.Refresh();double used=(relay.TotalProcessorTime-cpu).TotalMilliseconds/150;
         Ui("U05","With a session at work Relay uses under 1 percent of one core",used<1,used.ToString("0.0")+" percent, "+(relay.WorkingSet64>>20)+" MB");
+        if(!old){
+            start(exe,view0(work.Right-424*k,work.Bottom-560*k,false).Take(6).Concat(new[]{"560"}).ToArray());
+            Do("Settings");var normal=Frame();Do("Larger");var large=Frame();start(exe,null);var again=Frame();
+            Ui("U12","A larger Relay keeps its corner, stays on the screen, and has the same size after a restart",
+                large.Right-large.Left>normal.Right-normal.Left+20&&Math.Abs(large.Right-normal.Right)<3&&large.Top>=work.Top-1&&large.Bottom<=work.Bottom+1&&again.Right-again.Left==large.Right-large.Left,
+                "normal "+normal+", larger "+large+", after restart "+again);
+            Do("Settings");Do("Smaller");
+        }
         string bare=Path.Combine(box,"bare");Directory.CreateDirectory(bare);File.Copy(exe,Path.Combine(bare,"Relay.exe"),true);
-        start(Path.Combine(bare,"Relay.exe"),null);if(!old)Do("Options");Do("Appearance");
+        start(Path.Combine(bare,"Relay.exe"),null);if(!old)Do("Settings");Do("Appearance");
         int themes=Buttons().Count(x=>new[]{"Ember","Frost","Dusk","Graphite"}.Any(n=>x.Current.Name.StartsWith(n)));
         Ui("U06","Relay has its themes when themes.json is not next to it",themes==4,themes+" themes");
         try{Directory.Delete(Path.GetDirectoryName(shop),true);}catch{}

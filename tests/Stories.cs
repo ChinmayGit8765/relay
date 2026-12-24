@@ -114,6 +114,9 @@ internal static partial class Regressions {
         Case("W03","NEW","Relay goes to the edge when you let go near it, and stays where it is elsewhere","",()=>{
             var area=new Rect(0,0,1920,1040);var free=new Rect(700,300,306,70);
             return Dock.Snap(new Rect(1600,962,306,70),area)==new Rect(1614,970,306,70)&&Dock.Snap(new Rect(-40,9,306,70),area)==new Rect(0,0,306,70)&&Dock.Snap(free,area)==free;});
+        Case("W04","NEW","The size goes up and down in steps, stops at both ends, and 0 is the normal size","",()=>{
+            dock.Home();double up=dock.WideAt(1);dock.Options();double most=0,least=0;for(int i=0;i<9;i++)most=dock.WideAt(1);for(int i=0;i<9;i++)least=dock.WideAt(-1);
+            double normal=dock.WideAt(0);dock.Home();return up==466&&most==636&&least==339&&normal==424;});
         // ---- themes ----
         string good=File.ReadAllText(Path.Combine(root,"themes.json"));
         Case("T01","FIXED","Four themes with no file, a broken file keeps them, and a repaired file loads","FIXED: without the file there was one theme and an error. A broken file was read again every 2 seconds.",()=>{
@@ -147,6 +150,7 @@ internal static partial class Regressions {
         dock.Tell(live,new List<Story>());dock.ShowTab(true);dock.Snapshot(at("previous-empty"));dock.ShowTab(false);
         var many=Enumerable.Range(1,16).Select(i=>S("Task number "+i,i%3==0?Phase.Busy:Phase.Idle,i,200+i)).ToArray();dock.Show(many);dock.Snapshot(at("many"));
         dock.Show(rows);dock.Menu();dock.Snapshot(at("row-menu"));dock.Home();dock.Options();dock.Snapshot(at("options"));dock.Home();
+        dock.WideAt(1);dock.WideAt(1);dock.Snapshot(at("size-125"));dock.WideAt(0);dock.WideAt(-1);dock.WideAt(-1);dock.Snapshot(at("size-80"));dock.WideAt(0);
         dock.Tell(new Dictionary<string,Story>(),new List<Story>());
     }
 }
