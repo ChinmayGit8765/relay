@@ -1,0 +1,44 @@
+# Builds Relay on Windows, runs the rules, and keeps the program and the pictures so a person can look at them.
+name: check
+on:
+  pull_request:
+  push:
+    branches: [main, 'claude/**', 'mod/**']
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and run the rules
+        shell: powershell
+        run: tests\Run-Tests.ps1
+      - name: Run the window checks
+        if: always()
+        continue-on-error: true
+        shell: powershell
+        run: tests\Run-Lab.ps1 -Ui
+      - name: Keep the pictures
+        if: always()
+        shell: powershell
+        run: |
+          New-Item -ItemType Directory -Force pictures | Out-Null
+          Copy-Item "$env:TEMP\relay-tests\after\*.png" pictures
+          # Relay as a new person sees it: a new profile, on the desktop.
+          $env:RELAY_PROFILE="$env:TEMP\relay-first"
+          $p=Start-Process .\Relay.exe -PassThru; Start-Sleep 6
+          Add-Type -AssemblyName System.Windows.Forms,System.Drawing
+          $b=[Windows.Forms.SystemInformation]::VirtualScreen
+          $m=New-Object Drawing.Bitmap $b.Width,$b.Height
+          [Drawing.Graphics]::FromImage($m).CopyFromScreen($b.Location,[Drawing.Point]::Empty,$b.Size)
+          $m.Save("$pwd\pictures\desktop.png"); Stop-Process $p
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: relay
+          path: |
+            Relay.exe
+            tests/results/*.txt
+            pictures/*.png

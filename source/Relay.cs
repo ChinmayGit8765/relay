@@ -14,13 +14,13 @@ using Forms=System.Windows.Forms;
 
 [assembly:System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.8",FrameworkDisplayName=".NET Framework 4.8")]
 [assembly:System.Reflection.AssemblyTitle("Relay")]
-[assembly:System.Reflection.AssemblyVersion("2.2.0.0")]
+[assembly:System.Reflection.AssemblyVersion("2.3.0.0")]
 
 namespace Relay {
 // The window: polling, input, pages and the trip to a session. Face.cs draws it.
 internal partial class Dock : Window {
     const int ShowKey=123,NextKey=124;
-    const double Narrow=306,Wide=424;
+    const double Narrow=306,Wide=424,Gap=12; // the widths include the margin of the card on both sides
     bool compact, preview, page, loading=true, claudeBrief, scanning, showHot, nextHot, keys;
     volatile int sequence; // a worker compares it, so a newer click stops an older search
     string warning="",lastFace="",last="",announced="";
@@ -51,7 +51,7 @@ internal partial class Dock : Window {
         Title="Relay";WindowStyle=WindowStyle.None;AllowsTransparency=true;Background=Brushes.Transparent;
         SizeToContent=SizeToContent.WidthAndHeight;ResizeMode=ResizeMode.NoResize;Topmost=true;
         ShowInTaskbar=!preview;ShowActivated=false;UseLayoutRounding=true;
-        Left=SystemParameters.WorkArea.Right-Wide-20;Top=SystemParameters.WorkArea.Top+22;
+        Left=area.Right-Wide;Top=area.Bottom-60; // above the clock, where Windows shows its own panels
         if(preview){loading=false;return;}
         rest=new Rect(Left,Top,Wide,60);Load();LoadPins();LoadAppearance();LoadSteps();
         Content=Face(visible);
@@ -62,7 +62,13 @@ internal partial class Dock : Window {
             nextHot=Switch.RegisterHotKey(hwnd,NextKey,0x4003,0x4E);
             try{
                 tray=new Forms.NotifyIcon{Text="Relay",Icon=System.Drawing.Icon.ExtractAssociatedIcon(System.Reflection.Assembly.GetExecutingAssembly().Location),Visible=true};
-                tray.MouseClick+=(o,m)=>{Dispatcher.BeginInvoke(new Action(()=>{Reveal();if(m.Button==Forms.MouseButtons.Right)MenuPage();}));};
+                tray.MouseClick+=(o,m)=>{if(m.Button==Forms.MouseButtons.Left)Dispatcher.BeginInvoke(new Action(()=>{if(IsVisible&&Topmost)Hide();else Reveal();}));};
+                var menu=new Forms.ContextMenuStrip();
+                menu.Items.Add("Show Relay",null,(o,m)=>Dispatcher.BeginInvoke(new Action(Reveal)));
+                menu.Items.Add("Options",null,(o,m)=>Dispatcher.BeginInvoke(new Action(()=>{Reveal();MenuPage();})));
+                menu.Items.Add(new Forms.ToolStripSeparator());
+                menu.Items.Add("Quit Relay",null,(o,m)=>Dispatcher.BeginInvoke(new Action(Close)));
+                tray.ContextMenuStrip=menu;
             }catch{}
         };
         Loaded+=(s,e)=>{SizeToContent=SizeToContent.Manual;Lay();timer=new DispatcherTimer{Interval=TimeSpan.FromSeconds(2)};
@@ -104,10 +110,11 @@ internal partial class Dock : Window {
     void Load(){
         try{
             string[] opts=File.ReadAllLines(preferences);
-            double x=Int32.Parse(opts[0]),y=Int32.Parse(opts[1]);
-            if(x>=SystemParameters.VirtualScreenLeft&&x+230<SystemParameters.VirtualScreenLeft+SystemParameters.VirtualScreenWidth&&
-               y>=SystemParameters.VirtualScreenTop&&y+45<SystemParameters.VirtualScreenTop+SystemParameters.VirtualScreenHeight){Left=x;Top=y;}
-            compact=opts[2]=="True";rest=new Rect(Left,Top,compact?Narrow:Wide,60);claudeBrief=opts[3]=="True";Topmost=opts[4]=="True";
+            compact=opts[2]=="True";claudeBrief=opts[3]=="True";Topmost=opts[4]=="True";
+            // A file from before 2.3 has five lines. Its place was made for another shape, so Relay starts at the new place once.
+            double x=Int32.Parse(opts[0]),y=Int32.Parse(opts[1]),w=Int32.Parse(opts[5]),d=Int32.Parse(opts[6]);
+            if(w>0&&d>0&&x>=SystemParameters.VirtualScreenLeft&&x+230<SystemParameters.VirtualScreenLeft+SystemParameters.VirtualScreenWidth&&
+               y>=SystemParameters.VirtualScreenTop&&y+45<SystemParameters.VirtualScreenTop+SystemParameters.VirtualScreenHeight){Left=x;Top=y;rest=new Rect(x,y,w,d);}
         }catch{}
         try{
             foreach(var line in File.ReadAllLines(namesFile)){int tab=line.IndexOf('\t');if(tab>0)Order.Relabel(labels,line.Substring(0,tab),Reader.Clean(line.Substring(tab+1)));}
@@ -123,7 +130,7 @@ internal partial class Dock : Window {
         if(preview)return;
         try{
             Directory.CreateDirectory(folder);
-            Store(preferences,new[]{((int)Left0(rest,compact?Narrow:Wide,area)).ToString(),((int)rest.Top).ToString(),compact.ToString(),claudeBrief.ToString(),Topmost.ToString()});
+            Store(preferences,new[]{((int)rest.Left).ToString(),((int)rest.Top).ToString(),compact.ToString(),claudeBrief.ToString(),Topmost.ToString(),((int)rest.Width).ToString(),((int)rest.Height).ToString()});
             Store(namesFile,labels.Select(x=>x.Key+"\t"+x.Value));
             Store(seenFile,seen);
         }catch{}
@@ -215,42 +222,42 @@ internal partial class Dock : Window {
     void Page(string title,string sub=null){
         page=true;styling=false;parent=null;sequence++;pageOpened=DateTime.UtcNow;
         var container=new StackPanel();
-        var h=G(-1,40);h.Height=52;h.Margin=new Thickness(17,0,8,0);
-        Put(h,T(title,17,white,true),0);Put(h,Small(close,"Back",Up),1);
+        var h=G(40,-1);h.Height=50;h.Margin=new Thickness(8,0,16,0);
+        Put(h,Small("M11,3 L5,9 11,15","Back",Up),0);var name=T(title,16,white,true);name.Margin=new Thickness(4,0,0,0);Put(h,name,1);
         container.Children.Add(h);container.Children.Add(Rule());
-        options=new StackPanel{Margin=new Thickness(12,5,16,6)};
+        options=new StackPanel{Margin=new Thickness(8,6,10,6)};
         if(sub!=null){
             var note=T(sub,13,muted);note.TextWrapping=TextWrapping.Wrap;note.Margin=new Thickness(10,5,10,9);options.Children.Add(note);
         }
-        pageScroll=Scroll(options,Room);pageScroll.Margin=new Thickness(0,0,0,7);container.Children.Add(pageScroll);
+        pageScroll=Scroll(options,Room);pageScroll.Margin=new Thickness(0,0,0,8);container.Children.Add(pageScroll);
         Put(Shell(container,false),Wide);
         Dispatcher.BeginInvoke(DispatcherPriority.Loaded,new Action(()=>{
             Lay();if(IsActive&&!(Keyboard.FocusedElement is TextBox)){var first=options.Children.OfType<Button>().FirstOrDefault();if(first!=null)first.Focus();}
         }));
     }
-    void Choice(string title,Action act,string icon=arrow,string desc=null){
-        var g=G(-1,30);g.Height=desc==null?42:54;g.Margin=new Thickness(10,0,3,0);
-        var stack=new StackPanel{VerticalAlignment=VerticalAlignment.Center};stack.Children.Add(T(title,14,white,true));
+    void Choice(string title,Action act,string icon=null,string desc=null){
+        var g=G(32,-1);g.Height=desc==null?36:50;g.Margin=new Thickness(8,0,8,0);
+        var stack=new StackPanel{VerticalAlignment=VerticalAlignment.Center};stack.Children.Add(T(title,14,white));
         if(desc!=null)stack.Children.Add(T(desc,12.5,muted));
-        Put(g,stack,0);Put(g,Icon(icon,muted),1);
+        if(icon!=null)Put(g,Icon(icon,muted),0);Put(g,stack,1);
         options.Children.Add(Click(g,desc==null?title:title+", "+desc,act));
     }
-    // An option says On or Off in words.
+    // An option is a switch, and it says On or Off in words.
     void Flag(string title,bool on,Action act){
-        var g=G(-1,0,30);g.ColumnDefinitions[1].Width=GridLength.Auto;g.Height=42;g.Margin=new Thickness(10,0,3,0);
-        Put(g,T(title,14,white,true),0);var t=T(on?"On":"Off",13.5,on?skin.Metal:muted,true);t.Margin=new Thickness(0,0,6,0);Put(g,t,1);
-        if(on)Put(g,Icon("M2,9 L7,14 16,4",skin.Metal,2),2);
+        var g=G(32,-1,0,46);g.ColumnDefinitions[2].Width=GridLength.Auto;g.Height=38;g.Margin=new Thickness(8,0,4,0);
+        Put(g,T(title,14,white),1);var t=T(on?"On":"Off",13,muted);t.Margin=new Thickness(0,0,4,0);Put(g,t,2);
+        Put(g,Art.Switch(skin,on),3);
         var b=Click(g,title+(on?", on":", off"),act);b.Tag="flag"+title;buttons["flag"+title]=b;options.Children.Add(b);
     }
     void MenuPage(){
         Page("Relay",(nextHot?"Ctrl+Alt+N  go to the next session that waits\n":"")+(showHot?"Ctrl+Alt+R  show Relay, then 1 to 9":"Ctrl+Alt+R is in use by another app. Use the tray icon."));
-        Choice(compact?"Show the full list":"Show the small strip",Toggle,compact?down:up);
+        Choice(compact?"Show the full list":"Show the small strip",Toggle,compact==Low?up:down);
         Choice("See previous sessions",()=>{compact=false;page=false;Tab(true);});
-        Choice("Change the look",()=>{Appearance();parent=MenuPage;},paint);
+        Choice("Appearance",Appearance,paint);
         Flag("Always on top",Topmost,()=>{Topmost=!Topmost;Save();MenuPage();Refocus("flagAlways on top");});
         if(hidden.Count>0)Choice("Bring back hidden sessions",()=>{hidden.Clear();Back();});
         Choice("Go to another window",Apps,windows);
-        if(tray!=null)Choice("Hide in the tray",()=>{Back();Hide();},down);
+        if(tray!=null)Choice("Hide in the tray",()=>{Back();Hide();});
         Choice("Quit Relay",Close,close);
     }
     void RowMenu(Session x){
