@@ -88,7 +88,8 @@ internal static partial class Regressions {
             string ask=Gm(t,"user","[{\"text\":\"Sort the list\"}]"),say=Gm(t.AddSeconds(4),"gemini","\"Sorted.\"");Func<string,Session> read=s=>Agents.Gemini("s",s,t);
             string head="{\"sessionId\":\"x\",\"projectHash\":\"y\",\"startTime\":\""+At(t)+"\"}\n",set="{\"$set\":{\"lastUpdated\":\""+At(t)+"\"}}\n";
             return read(head+ask+set).State==Phase.Busy&&read(head+ask+set).Told.Asked=="Sort the list"&&read(head+ask+say+set).State==Phase.Ready&&read(ask+Gm(t,"gemini","\"Let me look.\"",",\"toolCalls\":[{\"id\":\"1\"}]")).State==Phase.Busy&&
-                read(ask+Gm(t,"info","\"Request cancelled.\"")).State==Phase.Paused&&read(ask+Gm(t,"error","\"No quota\"")).State==Phase.Failed&&read(head).State==Phase.Idle;});
+                read(ask+Gm(t,"info","\"Request cancelled.\"")).State==Phase.Paused&&read(ask+Gm(t,"error","\"No quota\"")).State==Phase.Failed&&read(head).State==Phase.Idle&&
+                read(head+Gm(t,"user","[{\"text\":\"<session_context>\\nToday\\n</session_context>\"}]")+set).State==Phase.Idle;});
         // ---- which process ----
         Case("D14","NEW","With two tools open and no proof, Relay does not guess the process","",()=>{
             var a=Self(2);var b=new Proc{Pid=a.Pid+1,Born=a.Born};Func<Session> s=()=>new Session{Id=Id(),Host="Codex CLI",Changed=t,Since=t};

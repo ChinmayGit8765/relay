@@ -64,7 +64,8 @@ internal sealed class Agents {
             DateTime at=Time(Get(d,"timestamp"));if(at==DateTime.MinValue)continue;
             last=at;string said=Words(d,"content");
             switch(type){
-                case "user":Begin(x,at);Ask(x,said);break;
+                case "user":if(said.TrimStart().StartsWith("<session_context>"))break; // Gemini writes this at its start, not the person
+                    Begin(x,at);Ask(x,said);break;
                 case "gemini":Say(x,said,at);int calls=Count(d,"toolCalls");Turn(x,calls>0||said.Trim()==""?Phase.Busy:Phase.Ready,at);break;
                 case "error":Turn(x,Phase.Failed,at);break;
                 case "info":if(x.State==Phase.Busy&&said.IndexOf("cancel",StringComparison.OrdinalIgnoreCase)>=0)Turn(x,Phase.Paused,at);break;
