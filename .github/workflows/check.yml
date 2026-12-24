@@ -1,25 +1,22 @@
-# Builds Relay on Windows, runs the rules, and keeps the program and the pictures so a person can look at them.
+# Builds Relay on Windows and checks it. The program and the pictures are kept so a person can look at them.
+# The two jobs do not depend on each other, so they run at the same time.
 name: check
 on:
   pull_request:
   push:
-    branches: [main, 'claude/**', 'mod/**']
+    branches: [main, 'mod/**']
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
-  windows:
+  rules:
     runs-on: windows-latest
-    timeout-minutes: 15
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Build and run the rules
         shell: powershell
         run: tests\Run-Tests.ps1
-      - name: Run the window checks
-        if: always()
-        continue-on-error: true
-        shell: powershell
-        run: tests\Run-Lab.ps1 -Ui
       - name: Keep the pictures
         if: always()
         shell: powershell
@@ -34,7 +31,7 @@ jobs:
           $m=New-Object Drawing.Bitmap $b.Width,$b.Height
           [Drawing.Graphics]::FromImage($m).CopyFromScreen($b.Location,[Drawing.Point]::Empty,$b.Size)
           $m.Save("$pwd\pictures\desktop.png"); Stop-Process $p
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         if: always()
         with:
           name: relay
@@ -42,3 +39,13 @@ jobs:
             Relay.exe
             tests/results/*.txt
             pictures/*.png
+  window:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - name: Run the window checks
+        shell: powershell
+        run: |
+          tests\Run-Lab.ps1 -Ui
+          if(-not (Select-String -Quiet ', 0 failed' tests\results\ui-after.txt)){exit 1}

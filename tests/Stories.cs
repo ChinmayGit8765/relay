@@ -123,7 +123,7 @@ internal static partial class Regressions {
             var low=Skin.Parse(good).SelectMany(s=>new[]{s.Text,s.Muted,s.Metal,s.Waiting,s.Working,s.Ready,s.Failed}.SelectMany(c=>new[]{Contrast(c,s.Background),Contrast(c,s.Panel)})).Min();
             if(low<4.5)throw new Exception("lowest is "+low.ToString("0.0"));return true;});
         Case("T03","NEW","The look follows Windows until you choose one, and an old theme name follows Windows","",()=>{
-            var all=Skin.Parse(good);return Dock.Choose(all,Skin.Windows,true).Name=="Light"&&Dock.Choose(all,Skin.Windows,false).Name=="Dark"&&Dock.Choose(all,"Ember",false).Name=="Dark"&&Dock.Choose(all,"Light",false).Name=="Light";});
+            var both=Skin.Parse(good);return Dock.Choose(both,Skin.Windows,true).Name=="Light"&&Dock.Choose(both,Skin.Windows,false).Name=="Dark"&&Dock.Choose(both,"Ember",false).Name=="Dark"&&Dock.Choose(both,"Light",false).Name=="Light";});
         Pictures(dock,root);
     }
     static void Pictures(Dock dock,string root){
