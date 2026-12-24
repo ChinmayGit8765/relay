@@ -31,6 +31,14 @@ jobs:
           $m=New-Object Drawing.Bitmap $b.Width,$b.Height
           [Drawing.Graphics]::FromImage($m).CopyFromScreen($b.Location,[Drawing.Point]::Empty,$b.Size)
           $m.Save("$pwd\pictures\desktop.png"); Stop-Process $p
+      - name: TEMP print pictures
+        shell: powershell
+        run: |
+          foreach($n in 'now-light','now-dark','options','size-125','size-80'){
+            $t=[Convert]::ToBase64String([IO.File]::ReadAllBytes("$pwd\pictures\$n.png"))
+            for($i=0;$i -lt $t.Length;$i+=8000){"@@$n "+$t.Substring($i,[Math]::Min(8000,$t.Length-$i))}
+          }
+          Get-Content manifest.json | ForEach-Object {"##M $_"}
       - uses: actions/upload-artifact@v5
         if: always()
         with:

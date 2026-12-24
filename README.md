@@ -101,7 +101,7 @@ Running a dozen identical Windows Terminal windows, renamed tabs, moving spinner
 
 ## Light, Dark and a Small Strip
 
-Relay follows the Windows light or dark setting. Open **Options → Appearance** to choose **Light** or **Dark**, smaller rows, larger text or thicker progress bars. The chevron in the header makes Relay a small strip.
+Relay follows the Windows light or dark setting. Open the settings cog, then **Appearance**, to choose **Light** or **Dark**, smaller rows, larger text or thicker progress bars. The chevron in the header makes Relay a small strip.
 
 <div align="center">
   <img src="previews/standard-strips.png" alt="The small strip in the light and the dark theme" width="70%" />
@@ -175,7 +175,8 @@ Full proof and raw test logs live in [`FINDINGS.md`](FINDINGS.md), [`Changes.md`
 | Browse closed sessions (last 7 days) &amp; pinned links | Switch to the **Previous** tab; click the pin icon to keep any link/file at the top |
 | Resume a closed Claude Code session | **Previous** → expand row → **Continue in a terminal** |
 | Change to the small strip | Click the chevron at the top right |
-| Switch themes or row sizing | **Options** (`…`) → **Appearance** ([`UI-GUIDE.md`](UI-GUIDE.md)) |
+| Switch themes or row sizing | Settings cog → **Appearance** ([`UI-GUIDE.md`](UI-GUIDE.md)) |
+| Make Relay larger or smaller | Settings cog → **Size**, `Ctrl` + mouse wheel, or `Ctrl` with `+`, `-` or `0` (80% to 150%) |
 | Move Relay | Drag it from anywhere on the widget |
 | Hide and show Relay | Click **×**, then click the tray icon |
 

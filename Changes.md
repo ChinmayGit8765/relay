@@ -1,3 +1,8 @@
+# What changed in Relay 2.4
+
+- **Size:** Settings has a size from 80% to 150%. `Ctrl` + mouse wheel and `Ctrl` with `+`, `-` or `0` do the same.
+- **Settings cog:** the open panel has a cog. It replaces the three dots. The tray menu has the same name.
+
 # What changed in Relay 2.3
 
 - **Look:** two standard themes, Light and Dark. Relay follows the Windows setting. The Path of Exile look is a mod in the branch `mod/poe-style`.

@@ -39,7 +39,7 @@ internal partial class Dock {
         return new Rect(new Point(x,y),size);
     }
     // Both tabs and all pages have this height, so the tabs do not move under the pointer. Only a long list makes it higher.
-    double Room{get{return Math.Min(Math.Max(400,Math.Min(600,visible.Count*RowHeight+12)),area.Height-150);}}
+    double Room{get{return Math.Min(Math.Max(400,Math.Min(600,visible.Count*RowHeight+12)),area.Height*100/scale-150);}}
 
     void Put(UIElement face,double width){Content=face;Lay();}
     void Lay(){
