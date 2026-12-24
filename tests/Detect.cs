@@ -30,7 +30,7 @@ internal static partial class Regressions {
                 Pr(20,0,"ChatGPT",store+"OpenAI.Codex_26\\app\\ChatGPT.exe"),Pr(21,20,"codex",store+"OpenAI.Codex_26\\app\\resources\\codex.exe","codex.exe app-server"),
                 Pr(22,20,"node","C:\\n\\node.exe"),Pr(23,22,"codex","C:\\copy\\codex.exe","codex --remote x"),
                 Pr(24,1,"node","C:\\n\\node.exe","node "+npm+"@openai\\codex\\bin\\codex.js"),Pr(25,24,"codex",npm+"@openai\\codex\\vendor\\codex.exe","\"C:\\a b\\codex.exe\""),Pr(26,1,"codex","C:\\c\\codex.exe","codex app-server"),
-                Pr(30,1,"agy","C:\\w\\agy.exe","agy"),Pr(40,1,"grok","C:\\u\\.grok\\bin\\grok.exe","grok"),
+                Pr(30,1,"agy","C:\\w\\agy.exe","agy"),Pr(40,1,"grok","C:\\u\\.grok\\bin\\grok.exe","grok"),Pr(41,999,"grok","C:\\u\\.grok\\bin\\grok.exe","grok.exe update --trigger"),
                 Pr(50,1,"node","C:\\n\\node.exe","\"C:\\n\\node.exe\" --no-warnings \""+npm+"@google\\gemini-cli\\bundle\\gemini.js\""),Pr(51,50,"node","C:\\n\\node.exe","node "+npm+"@google\\gemini-cli\\bundle\\gemini.js"),
                 Pr(60,1,"node","C:\\n\\node.exe","node C:\\t\\test.js claude gemini "+npm+"@google\\gemini-cli\\x.js")}.ToDictionary(p=>p.Pid);
             string got=String.Join(";",all.Values.Select(p=>new{p.Pid,Host=Apps.Tool(p,i=>all.ContainsKey(i)?all[i]:null)}).Where(x=>x.Host!=null).Select(x=>x.Pid+" "+x.Host));
@@ -41,7 +41,7 @@ internal static partial class Regressions {
             Apps.App("chrome","Chrome_WidgetWin_1","How Claude works")==null&&Apps.App("claude","ConsoleWindowClass","claude")==null&&Apps.App("explorer","CabinetWClass","Claude")==null);
         Case("D03","NEW","An open app has one row at once, and its own session replaces that row","",()=>{
             var w=Runs("Antigravity");w.Open["Gemini app"]=t;w.Open["ChatGPT"]=t;w.Open["Claude app"]=t;w.Open["Grok app"]=t;var r=With(w);
-            var first=r.Scan();if(first.Count!=5||!first.All(x=>x.Open&&x.Label=="Open")||dock.Show(first.ToArray()).Count!=5)throw new Exception(first.Count+" rows");
+            var first=r.Scan();if(first.Count!=5||!first.All(x=>x.Open&&x.Label=="Open")||dock.Show(first.ToArray()).Count!=5||dock.SpokenRow().Split(',').Length!=4)throw new Exception(first.Count+" rows");
             Put(Brain("antigravity",Id()),Agy(t,"USER_INPUT","DONE",",\"content\":\"<USER_REQUEST>\\nAdd a filter\\n</USER_REQUEST><ADDITIONAL_METADATA>x</ADDITIONAL_METADATA>\""));
             r=With(w);string f=Brain("antigravity",Id());Put(f,Agy(t,"USER_INPUT","DONE",",\"content\":\"<USER_REQUEST>\\nAdd a filter\\n</USER_REQUEST><ADDITIONAL_METADATA>x</ADDITIONAL_METADATA>\""));
             var rows=r.Scan();var x1=rows.Single(x=>x.Host=="Antigravity");return rows.Count==5&&!x1.Open&&x1.State==Phase.Busy&&x1.Name=="Add a filter"&&x1.Since==t;});

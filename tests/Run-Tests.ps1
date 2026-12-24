@@ -3,6 +3,7 @@ param([switch]$Before)
 $ErrorActionPreference='Stop'
 $root=Split-Path $PSScriptRoot
 $work=Join-Path $env:TEMP 'relay-tests'
+if($root.StartsWith([IO.Path]::GetTempPath(),'OrdinalIgnoreCase')){throw 'Put the repository outside Temp. Relay ignores files in Temp, so H03 and H08 would fail.'}
 $net="$env:windir\Microsoft.NET\Framework64\v4.0.30319"
 New-Item -ItemType Directory -Force $work,"$PSScriptRoot\results" | Out-Null
 $refs='System.Xaml.dll,WindowsBase.dll,PresentationCore.dll,PresentationFramework.dll,UIAutomationClient.dll,UIAutomationTypes.dll,UIAutomationProvider.dll,System.Web.Extensions.dll,System.Windows.Forms.dll,System.Drawing.dll'

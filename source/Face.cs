@@ -118,7 +118,7 @@ internal partial class Dock : Window {
         if(plan!=null)text.Children.Add(Art.Meter(skin,plan,color,largeBars?14:10));
         Put(g,text,1);
         if(sample)return g;
-        var btn=Click(g,item.Title+", "+item.Label+", "+Spoken(item.Since)+", "+item.Host+", "+item.Place+(plan==null?"":", "+plan.Spoken),()=>Open(item),
+        var btn=Click(g,item.Title+", "+item.Label+", "+Spoken(item.Since)+", "+item.Host+(item.Place==item.Host?"":", "+item.Place)+(plan==null?"":", "+plan.Spoken),()=>Open(item),
             item.Title+"\n"+item.Host+", "+item.Label.ToLowerInvariant()+" since "+item.Since.ToLocalTime().ToString("HH:mm")+"\n"+item.Folder);
         btn.Tag=item.Key;buttons[item.Key]=btn;
         btn.PreviewMouseRightButtonUp+=(s,e)=>{e.Handled=true;if(!item.Gone)RowMenu(item);};

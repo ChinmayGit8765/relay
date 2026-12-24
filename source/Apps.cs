@@ -70,7 +70,8 @@ internal static class Apps {
         else if(n=="grok")host=GrokCli;
         else if(n=="gemini")host=path.Contains("\\google\\gemini\\")?null:GeminiCli;
         else if(n.StartsWith("codex"))host=CodexCli;
-        if(host==null||words.Any(w=>service.Contains(w.Split('=')[0].ToLowerInvariant())))return null;
+        // An update can outlive the tool that started it.
+        if(host==null||(words.Count>0&&(words[0]=="update"||words[0]=="upgrade"))||words.Any(w=>service.Contains(w.Split('=')[0].ToLowerInvariant())))return null;
         // A tool that starts itself again is one session. The parent stays.
         var up=get(p.Parent);
         for(int i=0;i<8&&up!=null&&up.Born<=p.Born;i++){
