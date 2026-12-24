@@ -84,7 +84,7 @@ internal partial class Dock : Window {
     string LineFor(Session x){
         Story s;if(!stories.TryGetValue(x.Id,out s))return x.Host;
         string text=x.State==Phase.Ask&&s.Need!=""?Talk.First(s.Need):x.State==Phase.Busy?s.Asked:s.Line;
-        return text==""?x.Host:text;
+        return text==""?x.Host:x.Host+"  ·  "+text;
     }
     double RowHeight{get{return (smallRows?42:52)+(largerText?5:0);}}
     FrameworkElement Row(Session item,int number,bool sample=false){
@@ -119,7 +119,7 @@ internal partial class Dock : Window {
         if(plan!=null)text.Children.Add(Art.Meter(skin,plan,color,largeBars?7:4));
         Put(g,text,1);
         if(sample)return g;
-        var btn=Click(g,item.Title+", "+item.Label+", "+Spoken(item.Since)+", "+item.Host+", "+item.Place+(plan==null?"":", "+plan.Spoken),()=>Open(item),
+        var btn=Click(g,item.Title+", "+item.Label+", "+Spoken(item.Since)+", "+item.Host+(item.Place==item.Host?"":", "+item.Place)+(plan==null?"":", "+plan.Spoken),()=>Open(item),
             item.Title+"\n"+item.Host+", "+item.Label.ToLowerInvariant()+" since "+item.Since.ToLocalTime().ToString("HH:mm")+"\n"+item.Folder);
         btn.Tag=item.Key;buttons[item.Key]=btn;
         btn.PreviewMouseRightButtonUp+=(s,e)=>{e.Handled=true;if(!item.Gone)RowMenu(item);};
@@ -200,7 +200,7 @@ internal partial class Dock : Window {
             if(past)PastList(list);
             else if(rows.Count==0){
                 var title=T(loading?"Looking for sessions":"No sessions are open",15,white,true);title.Margin=new Thickness(13,14,6,3);list.Children.Add(title);
-                var desc=T(loading?"This takes a moment.":"Start Claude Code or a Codex chat. It shows here.",13,muted);desc.Margin=new Thickness(13,0,6,15);list.Children.Add(desc);
+                var desc=T(loading?"This takes a moment.":"Open an AI app or its command-line tool. It shows here.",13,muted);desc.Margin=new Thickness(13,0,6,15);list.Children.Add(desc);
             }else{int n=0;foreach(var x in rows)list.Children.Add(Row(x,++n));}
             if(!String.IsNullOrWhiteSpace(warning)){var alert=T(warning,13,gold);alert.Margin=new Thickness(13,5,8,7);list.Children.Add(alert);}
             var scroller=Scroll(list,Room);scroller.Margin=new Thickness(0,0,0,8);

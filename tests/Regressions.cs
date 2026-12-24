@@ -231,6 +231,7 @@ internal static partial class Regressions {
         dock.View(true,false);dock.Snapshot(Path.Combine(root,"small.png"));dock.View(false,false);
         Case("P06","NEW","All theme buttons, sizing, step validation, increment and automatic reset","",
             ()=>{dock.Inspect(root);return true;});
+        Detect(dock);
         Stories(dock,root,exe);
         // Pictures for a person to look at. They prove nothing on their own.
         var demo=new[]{S("Checkout, guest payment",Phase.Ask,4,2),S("Update inventory sync",Phase.Ready,2,3,"Codex","stock-sync"),S("Supplier import",Phase.Failed,1,6,"Claude Code","imports"),

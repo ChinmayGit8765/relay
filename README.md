@@ -198,7 +198,7 @@ Full proof and raw test logs live in [`FINDINGS.md`](FINDINGS.md), [`Changes.md`
 <summary><b>Privacy: What Relay reads and writes on your PC</b></summary>
 <br />
 
-- **Reads:** Local Claude session records, the Codex title index, and the tail of Claude and Codex logs on disk. Summaries are extracted directly from text already in those logs—no AI call is made, and log contents stay strictly in memory.
+- **Reads:** Local Claude session records, the Codex title index, and the tail of Claude, Codex, Antigravity, Gemini CLI and Grok CLI logs on disk. It also reads the names of running processes and open windows, and the command lines of the AI tools, to see what is open. Summaries are extracted directly from text already in those logs—no AI call is made, and log contents stay strictly in memory.
 - **Tab identification:** During a click, Relay may briefly add invisible characters to a target terminal title (~0.1 s) and immediately restore it, or compare console text against panes in memory only.
 - **Writes:** Small local state files in `%LOCALAPPDATA%\RelayWidget\`:
   - `view.txt` (window position)
@@ -219,7 +219,18 @@ Full proof and raw test logs live in [`FINDINGS.md`](FINDINGS.md), [`Changes.md`
 
 - Tab and pane matching was proven in a desktop lab with stand-in sessions, not on every real setup. When Relay cannot prove the tab, it asks you.
 - Codex approval prompts are not written to Codex logs, so `Tool open, check it` after 6 quiet minutes is the best available indicator.
-- Bringing the Codex desktop window forward does not guarantee which individual chat inside it is active.
+- Bringing the ChatGPT (Codex), Claude or Antigravity app forward does not guarantee which individual chat inside it is active.
+- What Relay can see of each product:
+
+  | | App | Command-line tool |
+  |---|---|---|
+  | Claude | Code sessions with their state. Other chats: only that the app is open | State of each session |
+  | GPT | Codex chats with their state. Other chats: only that the app is open | Codex sessions with their state |
+  | Antigravity | Conversations with their state | Conversations with their state |
+  | Gemini | Only that the app is open | State of each session |
+  | Grok | Only that its window is open, also as an installed web app | State of each session |
+- A closed Antigravity, Gemini or Grok session is not in **Previous**.
+- Antigravity does not write an approval prompt to its log. After 6 quiet minutes the row says `Tool open, check it`.
 - Elevated (Administrator) terminals and multi-monitor setups with mixed DPI scaling are not yet tested.
 - Summaries reflect the latest text written to the local log; upstream provider log formats may change over time (parser lives cleanly in [`source/Sessions.cs`](source/Sessions.cs) and [`source/Recall.cs`](source/Recall.cs)).
 

@@ -48,6 +48,8 @@ internal partial class Dock : Window {
 
     internal Dock(bool testMode){
         preview=testMode;recall=new Recall(reader);
+        // A test sees its own records only. RELAY_APPS=1 adds the real apps and tools of this PC.
+        if(!preview&&(String.IsNullOrWhiteSpace(profile)||Environment.GetEnvironmentVariable("RELAY_APPS")=="1"))reader.Look=global::Relay.Apps.Look;
         Title="Relay";WindowStyle=WindowStyle.None;AllowsTransparency=true;Background=Brushes.Transparent;
         SizeToContent=SizeToContent.WidthAndHeight;ResizeMode=ResizeMode.NoResize;Topmost=true;
         ShowInTaskbar=!preview;ShowActivated=false;UseLayoutRounding=true;
@@ -261,6 +263,7 @@ internal partial class Dock : Window {
         Choice("Quit Relay",Close,close);
     }
     void RowMenu(Session x){
+        if(x.Open){OpenMenu(x);return;}
         Story s;string key=stories.TryGetValue(x.Id,out s)?s.Ticket:"",named=key.Substring(key.LastIndexOf('/')+1);
         Page(x.Title,x.Folder);
         Choice("Go to this session",()=>Open(x),arrow);
@@ -268,7 +271,7 @@ internal partial class Dock : Window {
         Choice("Test this work",()=>Brief(false,x),test,"Starts a test plan in "+Assistant+".");
         StepChoices(x);
         Choice("Rename",()=>Rename(x),pencil);
-        if(x.Claude||x.Host=="Codex CLI")Choice("Choose its terminal tab",()=>Find(x),terminal);
+        if(x.Terminal)Choice("Choose its terminal tab",()=>Find(x),terminal);
         Choice("Hide until something changes",()=>{hidden.Add(x.Stamp);foreach(var t in rows.Where(t=>t.Key==x.Key))hidden.Add(t.Stamp);Back();},close);
         if(key=="")Choice("Draft a ticket update",()=>Brief(true,x),ticket,"No ticket seen here. "+Assistant+" asks for the link.");
         Choice("Use "+(claudeBrief?"Codex":"Claude")+" for drafts and tests",()=>{claudeBrief=!claudeBrief;Save();RowMenu(x);},swap);
@@ -293,7 +296,7 @@ internal partial class Dock : Window {
     }
     async void Apps(){
         int token=++sequence;
-        var groups=await Task.Run(()=>new[]{"ChatGPT","Claude"}.ToDictionary(g=>g,g=>Switch.Windows(g)));
+        var groups=await Task.Run(()=>global::Relay.Apps.Windowed.ToDictionary(g=>g,g=>Switch.Windows(g)));
         if(token!=sequence)return;
         Page("Go to another window");
         Choice("Terminal tabs",()=>Find(null),terminal);
@@ -317,7 +320,8 @@ internal partial class Dock : Window {
         if(x.Gone){Back();return;}
         last=x.Key;Trace("open "+x.Key);
         string pinned;bound.TryGetValue(x.Key,out pinned);
-        if(!x.Claude&&x.Host!="Codex CLI"){
+        if(!x.Terminal&&!x.Codex){Bring(x);return;}
+        if(!x.Terminal){
             if(!Switch.Launch(Switch.ThreadLink(x.Id))){Apps();return;}
             // Windows accepts the link before the app shows. Count the reply as read only when the app is in front.
             int link=++sequence;
@@ -367,7 +371,7 @@ internal partial class Dock : Window {
         int token=++sequence;
         var desktop=await Task.Run(()=>{
             if(list==null)list=Switch.Windows("Terminal");
-            return x!=null&&x.Claude?Switch.Windows("Claude"):new List<Target>();
+            return x!=null&&x.Claude?Switch.Windows(global::Relay.Apps.ClaudeApp):new List<Target>();
         });
         if(token!=sequence)return;
         Page(x==null?"Terminal tabs":"Choose a tab",list.Count==0?"No terminal window is open.":note);if(x!=null&&visible.Any(v=>v.Key==x.Key))parent=()=>RowMenu(x);
@@ -377,7 +381,7 @@ internal partial class Dock : Window {
             string where=t.Tab==null?t.App:"Tab "+(mates.IndexOf(t)+1)+(windowsSeen.Count>1?", window "+(windowsSeen.IndexOf(t.Handle)+1):"");
             Choice(t.Title,()=>{t.Chosen=true;Arrive(t,x,true);},t.Tab==null?windows:terminal,where);
         }
-        if(x!=null&&!x.Claude)Choice("Open in Codex",()=>{bound.Remove(x.Key);Start(Switch.ThreadLink(x.Id));});
+        if(x!=null&&x.Codex)Choice("Open in Codex",()=>{bound.Remove(x.Key);Start(Switch.ThreadLink(x.Id));});
         foreach(var w in desktop){var t=w;Choice(t.Title,()=>{t.Chosen=true;Arrive(t,x,false);},windows,"Claude Desktop");}
     }
 
