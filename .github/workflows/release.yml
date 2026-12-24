@@ -1,0 +1,36 @@
+# A tag such as v2.3 builds Relay, runs the rules, and makes a draft release with the program and its checksum.
+# A person publishes the draft after a look.
+name: release
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - name: Build and run the rules
+        shell: powershell
+        run: |
+          tests\Run-Tests.ps1
+          if($LASTEXITCODE){exit 1}
+      - name: Make the draft
+        shell: powershell
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag=$env:GITHUB_REF_NAME;$version=$tag.Substring(1)
+          $built=(Get-Item Relay.exe).VersionInfo.FileVersion
+          if(-not $built.StartsWith("$version.")){throw "The tag is $tag and Relay.exe is $built"}
+          $hash=(Get-FileHash Relay.exe -Algorithm SHA256).Hash.ToLower()
+          "$hash  Relay.exe" | Out-File SHA256SUMS.txt -Encoding ascii
+          # The notes are the first part of Changes.md.
+          $part=([IO.File]::ReadAllText("$pwd\Changes.md") -split '(?m)^# ')[1]
+          $text=$part.Substring($part.IndexOf("`n")).Trim()
+          $text+="`n`nWindows 10 or 11. No installer, no admin rights, no account. Windows SmartScreen may warn you because the file is not signed: click **More info**, then **Run anyway**.`n`nSHA-256: ``$hash```n"
+          [IO.File]::WriteAllText("$pwd\notes.md",$text)
+          gh release create $tag Relay.exe SHA256SUMS.txt --draft --verify-tag --title "Relay $version" --notes-file notes.md
+          if($LASTEXITCODE){exit 1}
