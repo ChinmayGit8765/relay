@@ -12,18 +12,19 @@ using System.Windows.Automation;
 
 namespace Relay {
 internal sealed class Skin {
+    internal const string Windows="System"; // the choice that follows Windows. No theme can have this name.
     public string Name{get;set;} public string Background{get;set;} public string Panel{get;set;}
     public string Border{get;set;} public string Metal{get;set;} public string Text{get;set;} public string Muted{get;set;}
     public string Waiting{get;set;} public string Working{get;set;} public string Ready{get;set;} public string Failed{get;set;}
-    public string Heading{get;set;} public bool Ornate{get;set;}
-    internal static Skin Default(){return new Skin{Name="Ember",Background="#171415",Panel="#2A211C",Border="#825D38",Metal="#DCAB68",
-        Text="#FFF0D3",Muted="#C5B49E",Waiting="#FFB64D",Working="#76C9FF",Ready="#80DDBC",Failed="#FF7967",Heading="Palatino Linotype",Ornate=true};}
+    public string Heading{get;set;}
+    internal static Skin Default(){return new Skin{Name="Dark",Background="#242424",Panel="#333333",Border="#454545",Metal="#60CDFF",
+        Text="#FFFFFF",Muted="#C5C5C5",Waiting="#FFC83D",Working="#60CDFF",Ready="#6CCB5F",Failed="#FF99A4",Heading="Segoe UI Variable Display"};}
     internal static Skin[] Parse(string json){
         var list=new JavaScriptSerializer{MaxJsonLength=65536,RecursionLimit=8}.Deserialize<Skin[]>(json);
         if(list==null||list.Length<1||list.Length>12)throw new FormatException();
         var names=new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         foreach(var theme in list){
-            if(theme==null||!Regex.IsMatch(theme.Name??"",@"^[\p{L}\p{N}][\p{L}\p{N} \-]{0,21}$")||!names.Add(theme.Name)||
+            if(theme==null||!Regex.IsMatch(theme.Name??"",@"^[\p{L}\p{N}][\p{L}\p{N} \-]{0,21}$")||theme.Name.Equals(Windows,StringComparison.OrdinalIgnoreCase)||!names.Add(theme.Name)||
                 !Regex.IsMatch(theme.Heading??"",@"^[\p{L}\p{N} \-]{1,55}$"))throw new FormatException();
             foreach(var value in new[]{theme.Background,theme.Panel,theme.Border,theme.Metal,theme.Text,theme.Muted,
                 theme.Waiting,theme.Working,theme.Ready,theme.Failed})if(!Regex.IsMatch(value??"",@"^#[0-9a-fA-F]{6}$"))throw new FormatException();
@@ -42,7 +43,7 @@ internal partial class Dock {
     static readonly string themesPath=Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"themes.json");
     readonly string styleFile=Path.Combine(folder,"appearance.txt");
     Skin[] styles=new[]{skin};
-    string styleName="Ember",styleError="";
+    string styleName=Skin.Windows,styleError="";
     bool styling,smallRows,largeBars,largerText;
     DateTime loadedStyle;
     void LoadAppearance(){
@@ -51,20 +52,32 @@ internal partial class Dock {
         }catch{}
         ReadStyles(true);
     }
-    // The four themes are inside the program. A themes.json next to it replaces them.
+    // The two themes are inside the program. A themes.json next to it replaces them.
     static Skin[] BuiltIn(){
         try{using(var s=System.Reflection.Assembly.GetExecutingAssembly().GetManifestResourceStream("themes.json"))
             using(var r=new StreamReader(s))return Skin.Parse(r.ReadToEnd());}catch{return new[]{Skin.Default()};}
     }
+    static bool LightApps(){
+        try{return !0.Equals(Microsoft.Win32.Registry.GetValue(@"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize","AppsUseLightTheme",1));}catch{return true;}
+    }
+    // An unknown name, for example from an older Relay, follows Windows.
+    internal static Skin Choose(Skin[] all,string name,bool light){
+        return all.FirstOrDefault(x=>x.Name==name)??all.FirstOrDefault(x=>x.Name==(light?"Light":"Dark"))??all[0];
+    }
+    bool Wear(){
+        var next=Choose(styles,styleName,LightApps());if(next.Name!=styleName)styleName=Skin.Windows;
+        if(next==skin)return false;
+        skin=next;colors.Clear();return true;
+    }
     bool ReadStyles(bool force){
         DateTime stamp;try{stamp=File.Exists(themesPath)?File.GetLastWriteTimeUtc(themesPath):DateTime.MinValue;}catch{return false;}
-        if(!force&&stamp==loadedStyle)return false;
+        if(!force&&stamp==loadedStyle)return Wear();
         loadedStyle=stamp; // a broken file is read once, then again only after a change
         try{
             if(stamp!=DateTime.MinValue&&new FileInfo(themesPath).Length>65536)throw new FormatException();
             styles=stamp==DateTime.MinValue?BuiltIn():Skin.Parse(File.ReadAllText(themesPath));styleError="";
         }catch{styleError="themes.json has an error. The last good themes stay.";if(styles.Length<2)styles=BuiltIn();}
-        skin=styles.FirstOrDefault(x=>x.Name==styleName)??styles[0];styleName=skin.Name;colors.Clear();return true;
+        Wear();return true;
     }
     void StyleChanged(){
         if(!preview)try{Directory.CreateDirectory(folder);Store(styleFile,new[]{styleName,smallRows.ToString(),largeBars.ToString(),largerText.ToString()});}
@@ -73,29 +86,24 @@ internal partial class Dock {
         Appearance();pageScroll.ScrollToVerticalOffset(at);if(tag!=null)Refocus(tag);
     }
     void Appearance(){
-        Page("Appearance");styling=true;
+        Page("Appearance");styling=true;parent=MenuPage;
         var sample=new Session{Id="example",Name="Preview  ·  Import orders",Host="Codex",Folder="Demo",State=Phase.Busy,
             Since=DateTime.UtcNow.AddMinutes(-7),Plan=new Steps(5,8,"Sample")};
         var row=Row(sample,1,true);options.Children.Add(row);
         options.Children.Add(Rule());
-        foreach(var choice in styles){
-            var s=choice;
-            var g=G(-1,78,26);g.Height=40;g.Margin=new Thickness(11,0,9,0);
-            Put(g,T(s.Name,15,white,s.Name==styleName),0);
-            var swatches=H();
-            foreach(var color in new[]{s.Metal,s.Working,s.Ready,s.Failed})
-                swatches.Children.Add(new Border{Width=11,Height=11,Margin=new Thickness(3,0,3,0),Background=B(color),CornerRadius=new CornerRadius(s.Ornate?2:6)});
-            Put(g,swatches,1);
-            if(styleName==s.Name)Put(g,Icon("M2,9 L7,14 16,4",skin.Metal,2),2);
-            var b=Click(g,s.Name+(styleName==s.Name?", selected":""),()=>{styleName=s.Name;skin=s;StyleChanged();});
-            b.Tag="style"+s.Name;buttons["style"+s.Name]=b;options.Children.Add(b);
+        foreach(string name in new[]{Skin.Windows}.Concat(styles.Select(x=>x.Name))){
+            string pick=name;bool on=pick==styleName;string label=pick==Skin.Windows?"Same as Windows":pick;
+            var g=G(32,-1);g.Height=38;g.Margin=new Thickness(8,0,8,0);
+            if(on)Put(g,Icon("M2,9 L7,14 16,4",skin.Metal,1.8,18),0);
+            Put(g,T(label,14,white),1);
+            var b=Click(g,label+(on?", selected":""),()=>{styleName=pick;Wear();StyleChanged();});
+            b.Tag="style"+pick;buttons["style"+pick]=b;options.Children.Add(b);
         }
         options.Children.Add(Rule());
         Flag("Smaller rows",smallRows,()=>{smallRows=!smallRows;StyleChanged();});
         Flag("Larger text",largerText,()=>{largerText=!largerText;StyleChanged();});
         Flag("Thicker progress bars",largeBars,()=>{largeBars=!largeBars;StyleChanged();});
         if(styleError!=""){var error=Wrap(styleError,12.5,red,2);error.Margin=new Thickness(8);options.Children.Add(error);}
-        Choice("Done",Back,"M2,9 L7,14 16,4");
-    }
+        }
 }
 }

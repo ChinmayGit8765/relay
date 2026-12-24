@@ -2,15 +2,15 @@
     "files":  [
                   {
                       "file":  "source/Appearance.cs",
-                      "lines":  101
+                      "lines":  109
                   },
                   {
                       "file":  "source/Artwork.cs",
-                      "lines":  162
+                      "lines":  41
                   },
                   {
                       "file":  "source/Face.cs",
-                      "lines":  214
+                      "lines":  213
                   },
                   {
                       "file":  "source/Locate.cs",
@@ -30,7 +30,7 @@
                   },
                   {
                       "file":  "source/Place.cs",
-                      "lines":  60
+                      "lines":  74
                   },
                   {
                       "file":  "source/Progress.cs",
@@ -42,7 +42,7 @@
                   },
                   {
                       "file":  "source/Relay.cs",
-                      "lines":  406
+                      "lines":  413
                   },
                   {
                       "file":  "source/Sessions.cs",
@@ -54,7 +54,7 @@
                   },
                   {
                       "file":  "tests/AppearanceChecks.cs",
-                      "lines":  40
+                      "lines":  39
                   },
                   {
                       "file":  "tests/FakeClaude.cs",
@@ -74,7 +74,7 @@
                   },
                   {
                       "file":  "tests/Stories.cs",
-                      "lines":  148
+                      "lines":  156
                   }
               ],
     "cases":  [
@@ -369,14 +369,29 @@
                       "claim":  "The window returns to its place after it opens near an edge"
                   },
                   {
+                      "id":  "W02",
+                      "kind":  "NEW",
+                      "claim":  "A new Relay stands on the taskbar and grows up, and on the upper half it grows down"
+                  },
+                  {
+                      "id":  "W03",
+                      "kind":  "NEW",
+                      "claim":  "Relay goes to the edge when you let go near it, and stays where it is elsewhere"
+                  },
+                  {
                       "id":  "T01",
                       "kind":  "FIXED",
-                      "claim":  "Four themes with no file, a broken file keeps them, and a repaired file loads"
+                      "claim":  "Two themes with no file, a broken file keeps them, and a repaired file loads"
                   },
                   {
                       "id":  "T02",
                       "kind":  "GUARD",
                       "claim":  "Text in each theme has a contrast of 4.5 or more, also under the pointer"
+                  },
+                  {
+                      "id":  "T03",
+                      "kind":  "NEW",
+                      "claim":  "The look follows Windows until you choose one, and an old theme name follows Windows"
                   }
               ]
 }

@@ -17,12 +17,11 @@ internal partial class Dock {
     internal void Options(){MenuPage();}
     internal void Inspect(string root){
         Appearance();Snapshot(Path.Combine(root,"appearance.png"));
-        ChooseStyle("Frost");Back();Snapshot(Path.Combine(root,"frost.png"));
-        Appearance();ChooseStyle("Dusk");Back();Snapshot(Path.Combine(root,"dusk.png"));
-        Appearance();ChooseStyle("Graphite");Back();Snapshot(Path.Combine(root,"graphite.png"));
-        Appearance();ChooseStyle("Ember");ChooseStyle("Larger text, off");ChooseStyle("Smaller rows, off");ChooseStyle("Thicker progress bars, off");
+        ChooseStyle("Light");Back();Snapshot(Path.Combine(root,"light.png"));
+        Appearance();ChooseStyle("Same as Windows");if(styleName!=Skin.Windows)throw new Exception("The Windows choice was not kept");
+        ChooseStyle("Dark");ChooseStyle("Larger text, off");ChooseStyle("Smaller rows, off");ChooseStyle("Thicker progress bars, off");
         Back();Snapshot(Path.Combine(root,"dense.png"));
-        if(!largerText||!smallRows||!largeBars||skin.Name!="Ember")throw new Exception("Options did not change");
+        if(!largerText||!smallRows||!largeBars||skin.Name!="Dark")throw new Exception("Options did not change");
         smallRows=largeBars=largerText=false;
         var item=visible.First();
         EditSteps(item);

@@ -1,26 +1,27 @@
 # Changing the look of Relay
 
-Relay ships with a Path of Exile–style look: engraved metal frame, gem icons, segmented progress bars.
+Relay has a standard Windows look, light and dark. The Path of Exile look (metal frame, gems) is a mod in the branch `mod/poe-style`.
 You can restyle it at three levels. Start at level 1 and only go deeper when you need to.
 
 | Level | What you change | Rebuild? | Time |
 |---|---|---|---|
-| 1. Palette menu | Pick a theme, row size, text size, bar thickness | No | Seconds |
-| 2. `themes.json` | Colours, heading font, ornate or flat frame, your own themes | No | Minutes |
-| 3. Source | Frame shape, gems, bars, layout, sizes | Yes (`source\Build.cmd`) | An hour |
+| 1. Appearance page | Pick a theme, row size, text size, bar thickness | No | Seconds |
+| 2. `themes.json` | Colours, heading font, your own themes | No | Minutes |
+| 3. Source | Card, badges, bars, layout, sizes | Yes (`source\Build.cmd`) | An hour |
 
-![The four built-in themes](previews/themes.png)
+![The light theme, the dark theme, and open details](previews/standard.png)
 
 ---
 
-## Level 1: the palette menu
+## Level 1: the Appearance page
 
-Click the palette icon in the header.
+Open **Options** (`…`) in the header, then **Appearance**.
 
-- **Ember, Frost, Dusk, Graphite**: the four built-in themes. Ember is the default.
+- **Same as Windows**: Light or Dark, as in the Windows settings. This is the default.
+- **Light, Dark**: always this theme.
 - **Smaller rows**: shorter rows, so more sessions fit.
 - **Larger text**: bigger titles and labels.
-- **Thicker progress bars**: 14 px bars instead of 10 px.
+- **Thicker progress bars**: 7 px bars instead of 4 px.
 
 Your choice is saved in `%LOCALAPPDATA%\RelayWidget\appearance.txt`.
 
@@ -41,19 +42,18 @@ Keep the themes you still want in the file, because the file replaces all of the
 
 ```json
 {
-  "Name": "Ember",
-  "Background": "#171415",
-  "Panel": "#2A211C",
-  "Border": "#825D38",
-  "Metal": "#DCAB68",
-  "Text": "#FFF0D3",
-  "Muted": "#C5B49E",
-  "Waiting": "#FFB64D",
-  "Working": "#76C9FF",
-  "Ready": "#80DDBC",
-  "Failed": "#FF7967",
-  "Heading": "Palatino Linotype",
-  "Ornate": true
+  "Name": "Dark",
+  "Background": "#242424",
+  "Panel": "#333333",
+  "Border": "#454545",
+  "Metal": "#60CDFF",
+  "Text": "#FFFFFF",
+  "Muted": "#C5C5C5",
+  "Waiting": "#FFC83D",
+  "Working": "#60CDFF",
+  "Ready": "#6CCB5F",
+  "Failed": "#FF99A4",
+  "Heading": "Segoe UI Variable Display"
 }
 ```
 
@@ -61,19 +61,18 @@ Keep the themes you still want in the file, because the file replaces all of the
 
 | Field | Paints |
 |---|---|
-| `Name` | The name in the palette menu. Letters, digits, spaces and `-`, up to 22 characters. Each name must be unique. |
+| `Name` | The name on the Appearance page. Letters, digits, spaces and `-`, up to 22 characters. Each name must be unique. `System` is not allowed. "Same as Windows" uses the themes named `Light` and `Dark`. |
 | `Background` | The window body, behind everything. |
-| `Panel` | Menus, buttons and the raised parts of the frame. |
-| `Border` | The frame edge, dividers and the empty part of a progress bar. |
-| `Metal` | The gold (or silver) trim, the selected tab underline and the check marks. |
+| `Panel` | A row or a button under the pointer. |
+| `Border` | The card edge, dividers and the empty part of a progress bar. |
+| `Metal` | The accent: the selected tab underline, check marks, switches and main links. |
 | `Text` | Titles and main text. |
 | `Muted` | Second lines, times and labels. |
-| `Waiting` | "Needs you" and "Needs permission": the amber diamond and its text. |
-| `Working` | "Working": the blue gem and its progress bar. |
-| `Ready` | "Reply ready": the green gem. |
-| `Failed` | "Failed": the red gem. |
-| `Heading` | Font for the big headline ("1 needs you"). Use a font installed on Windows, for example `Palatino Linotype`, `Georgia`, `Segoe UI`, `Cambria`, `Constantia`. |
-| `Ornate` | `true`: the carved metal frame, gem cut highlights and capped bars. `false`: a flat, rounded, modern frame. |
+| `Waiting` | "Needs you" and "Needs permission": the diamond badge and its text. |
+| `Working` | "Working": the badge and its progress bar. |
+| `Ready` | "Reply ready": the check badge. |
+| `Failed` | "Failed": the cross badge. |
+| `Heading` | Font for the big headline ("1 needs you"). Use a font installed on Windows, for example `Segoe UI`, `Georgia` or `Cambria`. |
 
 ### Rules the file must follow
 
@@ -82,14 +81,9 @@ Keep the themes you still want in the file, because the file replaces all of the
 - Keep text readable. The test suite (`T02`) checks a contrast of at least 4.5 : 1 for text on the built-in themes.
   Run `tests\Run-Tests.ps1` after you change the built-in set.
 
-### Three recipes
+### A recipe
 
-**Darker, bloodier Path of Exile look.** Keep `Ornate: true`, push the metal towards bronze:
-`Background #120D0C`, `Panel #241612`, `Border #6B3A26`, `Metal #C98A4B`, `Failed #FF5A4A`.
-
-**Flat, quiet look for work screens.** Start from `Graphite`, set `Ornate: false`, `Heading: "Segoe UI"`.
-
-**One accent only.** Set `Metal` and `Waiting` to the same colour. Then the trim and "needs you" read as one signal.
+**One accent only.** Set `Metal` and `Waiting` to the same colour. Then the accent and "needs you" read as one signal.
 
 ### Make your theme the built-in set
 
@@ -104,10 +98,10 @@ Read [ARCHITECTURE.md](ARCHITECTURE.md) first. The look lives in four files:
 
 | File | What it draws | Where to look |
 |---|---|---|
-| `source\Artwork.cs` | The frame, divider, gems and progress bars, all drawn in code (no image files) | `Frame`, `Divider`, `Jewel`, `Meter`. The `Ornate` branches are the Path of Exile parts. `Grain` is the noise texture on the background. |
-| `source\Face.cs` | The rows and the header | Row heights (`54`, or `44` with smaller rows), font sizes, the headline font |
+| `source\Artwork.cs` | The card, badges, switches and progress bars, all drawn in code (no image files) | `Card`, `Badge`, `Switch`, `Meter` |
+| `source\Face.cs` | The rows and the header | `RowHeight` (`52`, or `42` with smaller rows), font sizes, the headline font |
 | `source\Look.cs` | Buttons, scroll bar and tooltips, as WPF XAML templates | The `@panel`, `@border`, `@metal` placeholders are filled from the theme |
-| `source\Appearance.cs` | Theme loading, the palette page and the saved choices | `Skin` has the theme fields. `Skin.Default()` is the fallback if all else fails |
+| `source\Appearance.cs` | Theme loading, the Appearance page and the saved choices | `Skin` has the theme fields. `Skin.Default()` is the fallback if all else fails |
 
 To add a new theme **field** (for example a separate colour for the tab underline):
 

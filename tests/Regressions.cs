@@ -227,7 +227,7 @@ internal static partial class Regressions {
         examples[0].Detail="Needs permission";examples[0].Plan=new Steps(3,5,"Claude task list");
         examples[1].Plan=new Steps(6,6,"Codex plan");examples[2].Plan=new Steps(9,12,"Claude task list");
         examples[3].Plan=new Steps(2,7,"Codex plan");
-        dock.Show(examples);dock.Snapshot(Path.Combine(root,"ember.png"));
+        dock.Show(examples);dock.Snapshot(Path.Combine(root,"first.png"));
         dock.View(true,false);dock.Snapshot(Path.Combine(root,"small.png"));dock.View(false,false);
         Case("P06","NEW","All theme buttons, sizing, step validation, increment and automatic reset","",
             ()=>{dock.Inspect(root);return true;});
