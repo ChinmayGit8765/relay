@@ -237,7 +237,8 @@ internal partial class Dock : Window {
         if(sub!=null){
             var note=T(sub,13,muted);note.TextWrapping=TextWrapping.Wrap;note.Margin=new Thickness(10,5,10,9);options.Children.Add(note);
         }
-        pageScroll=Scroll(options,Room);pageScroll.Margin=new Thickness(0,0,0,8);container.Children.Add(pageScroll);
+        pageScroll=Scroll(options,Room+50); // a page has no tabs, so its list is higher
+        pageScroll.Margin=new Thickness(0,0,0,8);container.Children.Add(pageScroll);
         Put(Shell(container,false),Wide);
         Dispatcher.BeginInvoke(DispatcherPriority.Loaded,new Action(()=>{
             Lay();if(IsActive&&!(Keyboard.FocusedElement is TextBox)){var first=options.Children.OfType<Button>().FirstOrDefault();if(first!=null)first.Focus();}

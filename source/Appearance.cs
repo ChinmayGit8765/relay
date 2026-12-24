@@ -91,7 +91,7 @@ internal partial class Dock {
         if(page){MenuPage();if(tag!=null)Refocus(tag);}else Render(true);
     }
     void SizeRow(){
-        var g=G(32,-1,36,52,36);g.Height=40;g.Margin=new Thickness(8,0,4,0);
+        var g=G(32,-1,36,52,36);g.Height=40;g.Margin=new Thickness(10,0,6,0);
         Put(g,Icon("M3,7 V3 H7 M3,3 L8,8 M15,11 V15 H11 M15,15 L10,10",muted),0);Put(g,T("Size",14,white),1);
         var n=T(scale+"%",13,muted);n.HorizontalAlignment=HorizontalAlignment.Center;Put(g,n,3);
         foreach(int way in new[]{-1,1}){

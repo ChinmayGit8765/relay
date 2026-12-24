@@ -180,10 +180,12 @@ internal partial class Dock : Window {
     }
     Border Shell(UIElement content,bool mini){
         // The margin holds the shadow. It also keeps the card off the edges of the screen.
-        var surface=G(-1);surface.Margin=new Thickness(Gap);double k=scale/100.0;
-        if(scale!=100)surface.LayoutTransform=new ScaleTransform(k,k);
+        var surface=G(-1);surface.Margin=new Thickness(Gap);
         Put(surface,Art.Card(skin),0);Put(surface,content,0);
-        return new Border{Width=(mini?Narrow:Wide)*k,Child=surface,SnapsToDevicePixels=true};
+        // The holder is scaled with its margin inside, so the shadow is not cut off.
+        double k=scale/100.0;var holder=G(-1);holder.Width=mini?Narrow:Wide;holder.Children.Add(surface);
+        if(scale!=100)holder.LayoutTransform=new ScaleTransform(k,k);
+        return new Border{Width=holder.Width*k,Child=holder,SnapsToDevicePixels=true};
     }
     Button TabButton(string name,int n,bool on){
         var g=G(-1);var t=T(name,13.5,on?white:muted,on);t.HorizontalAlignment=HorizontalAlignment.Center;Put(g,t,0);
