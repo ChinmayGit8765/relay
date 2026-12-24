@@ -1,6 +1,20 @@
+# What changed in Relay 2.3
+
+- **Look:** two standard themes, Light and Dark. Relay follows the Windows setting. The Path of Exile look is a mod in the branch `mod/poe-style`.
+- **Place:** Relay opens above the clock and grows up from the taskbar. Near an edge it goes to the edge. Your saved position is reset one time.
+- **Size:** both tabs and all pages have the same height, so the tabs do not move.
+- **Tray:** a click shows or hides Relay. A right-click opens a normal menu.
+- **Appearance** moved from the header to Options.
+
 # What changed in Relay 2.2
 
 2.2 starts from the 2.1 that Codex made. The state and click code from 2.0 is still there.
+
+## Apps and tools
+
+- Every open AI app and command-line tool has a row: Claude, ChatGPT, Codex, Antigravity, Gemini and Grok. Without a session to show, the row says `Open`.
+- Antigravity, Gemini CLI and Grok CLI sessions show their state.
+- A session of the Claude app opens the Claude app, not a terminal.
 
 ## What you see
 

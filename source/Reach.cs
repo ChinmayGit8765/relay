@@ -16,9 +16,9 @@ internal partial class Dock {
     // An open app without a session has nothing to test, draft or count.
     void OpenMenu(Session x){
         Page(x.Title,x.Host+" is open. Its sessions show here when they work.");
-        Choice("Go to "+x.Host,()=>Open(x));
+        Choice("Go to "+x.Host,()=>Open(x),arrow);
         if(x.Terminal)Choice("Choose its terminal tab",()=>Find(x),terminal);
-        Choice("Rename",()=>Rename(x));
+        Choice("Rename",()=>Rename(x),pencil);
         Choice("Hide until it opens again",()=>{hidden.Add(x.Stamp);Back();},close);
     }
 }

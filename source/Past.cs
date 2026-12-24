@@ -48,7 +48,7 @@ internal partial class Dock {
 
     // The same details for a live row and for a closed session.
     FrameworkElement Details(Story s,Session live){
-        var box=new StackPanel{Margin=new Thickness(live==null?13:56,0,10,10)};
+        var box=new StackPanel{Margin=new Thickness(live==null?12:46,0,10,10)};
         string need=live!=null&&live.State==Phase.Ask&&s!=null?s.Need:"";
         if(need!=""){box.Children.Add(Caption("Waiting for"));box.Children.Add(Wrap(Talk.Cut(Talk.Plain(need),260),13.5,gold,5));}
         string text=s==null?"":Talk.Cut(Talk.Plain(s.Happened),360);
@@ -62,7 +62,7 @@ internal partial class Dock {
         box.Children.Add(row);return box;
     }
     Button Word(string text,Action act,bool main){
-        var t=T(text,13.5,main?skin.Metal:muted,true);t.Margin=new Thickness(8,0,8,0);
+        var t=T(text,13.5,main?skin.Metal:white,true);t.Margin=new Thickness(8,0,8,0);
         var b=Click(t,text,act);b.Height=36;return b;
     }
     FrameworkElement Made(Output o){
@@ -107,9 +107,9 @@ internal partial class Dock {
             var s=item;bool open=opened.Contains(s.Id);
             if(Day(s.Last)!=day){day=Day(s.Last);title(day);}
             string name=labels.Where(l=>l.Key==s.Id).Select(l=>l.Value).FirstOrDefault()??s.Name;
-            var g=G(-1,34);g.Margin=new Thickness(11,0,0,0);g.Height=54+(largerText?5:0);
+            var g=G(-1,34);g.Margin=new Thickness(11,0,0,0);g.Height=RowHeight;
             var text=new StackPanel{VerticalAlignment=VerticalAlignment.Center};
-            text.Children.Add(T(name,largerText?16:14.5,white,true));
+            text.Children.Add(T(name,largerText?16:14,white,true));
             var sub=T(Ago(s.Last)+"  ·  "+s.Line,largerText?14:12.5,muted);sub.Margin=new Thickness(0,2,0,0);text.Children.Add(sub);
             Put(g,text,0);Put(g,Icon(open?up:down,muted,1.5,18),1);
             var b=Click(g,name+", "+Ago(s.Last)+", "+(s.Claude?"Claude Code":"Codex")+", details "+(open?"open":"closed"),()=>Flip(s.Id));

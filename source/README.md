@@ -6,7 +6,7 @@ Entry: `Relay.cs`. Read `..\ARCHITECTURE.md` first.
 
 Visual changes live in the following files.
 - `Appearance.cs`: themes (inside the program, or themes.json next to it), the preview and saved preferences
-- `Artwork.cs`: the frame, gems and progress bars
+- `Artwork.cs`: the card, badges, switches and progress bars
 - `Look.cs`: buttons, scroll bar and tooltip in the theme
 - `Progress.cs`: counts plan steps and handles manual tracking
 

@@ -1,6 +1,10 @@
 <div align="center">
 
-<img src="previews/hero-banner.png" alt="Relay — Path of Exile-style Windows desktop HUD for Claude Code and Codex" width="100%" />
+# Relay
+
+A small Windows panel that shows which Claude Code and Codex sessions need you.
+
+<img src="previews/standard.png" alt="Relay in the light theme, in the dark theme, and with the details of one session open" width="100%" />
 
 <br />
 <br />
@@ -21,7 +25,7 @@
 <br />
 <br />
 
-[Download](https://github.com/ChinmayGit8765/relay/releases/latest) &nbsp;·&nbsp; [Reels Workflow](#scroll-reels-let-relay-hold-the-watch) &nbsp;·&nbsp; [Multi-Terminal Teleport](#drowning-in-16-terminals-teleport-in-one-click) &nbsp;·&nbsp; [Themes](#four-themes-and-a-compact-edge-strip) &nbsp;·&nbsp; [Quick Start](#quick-start) &nbsp;·&nbsp; [Manual](#controls-and-state-guide)
+[Download](https://github.com/ChinmayGit8765/relay/releases/latest) &nbsp;·&nbsp; [Reels Workflow](#scroll-reels-let-relay-hold-the-watch) &nbsp;·&nbsp; [Multi-Terminal Teleport](#drowning-in-16-terminals-teleport-in-one-click) &nbsp;·&nbsp; [Themes](#light-dark-and-a-small-strip) &nbsp;·&nbsp; [Quick Start](#quick-start) &nbsp;·&nbsp; [Manual](#controls-and-state-guide)
 
 </div>
 
@@ -31,11 +35,11 @@
 
 You spin up Claude Code on a Minecraft lava shader bug, a late-night ramen scraper, a VST stereo chorus fix, and a porch raccoon detector—then go scroll Reels or watch YouTube while they cook.
 
-Without Relay, you nervously `Alt+Tab` every 20 seconds to see if an agent finished or froze on a permission prompt. **With Relay**, a carved-metal HUD sits quietly on the edge of your Windows screen. The second an agent needs permission or finishes a reply, its gem lights up—**and one click brings up that session's terminal tab and split pane.**
+Without Relay, you nervously `Alt+Tab` every 20 seconds to see if an agent finished or froze on a permission prompt. **With Relay**, a small panel sits quietly above the clock. The second an agent needs permission or finishes a reply, its badge changes—**and one click brings up that session's terminal tab and split pane.**
 
 <div align="center">
   <img src="previews/demo-reels-sidebar.gif" alt="Scrolling Reels on desktop while Relay tracks Claude Code and Codex tasks on the side and teleports to the waiting terminal in one click" width="100%" />
-  <sub><em>Illustration (mock-up), not a screen recording. Keep watching Reels or YouTube. When an agent hits a prompt or finishes, click its row in Relay to jump straight into the focused split pane.</em></sub>
+  <sub><em>Illustration (mock-up) in the Path of Exile look, not a screen recording. Keep watching Reels or YouTube. When an agent hits a prompt or finishes, click its row in Relay to jump straight into the focused split pane.</em></sub>
 </div>
 
 ---
@@ -46,7 +50,7 @@ Running a dozen identical Windows Terminal windows, renamed tabs, moving spinner
 
 <div align="center">
   <img src="previews/demo-terminal-chaos.gif" alt="Jumping directly from Relay into buried Windows Terminal windows, renamed tabs, and split panes via mouse click and Ctrl+Alt+N" width="100%" />
-  <sub><em>Illustration (mock-up), not a screen recording. Click any row—or hit <code>Ctrl+Alt+N</code> from any app—to cycle straight through waiting sessions in 0.2 seconds with keyboard focus already inside the pane.</em></sub>
+  <sub><em>Illustration (mock-up) in the Path of Exile look, not a screen recording. Click any row—or hit <code>Ctrl+Alt+N</code> from any app—to cycle straight through waiting sessions in 0.2 seconds with keyboard focus already inside the pane.</em></sub>
 </div>
 
 ### How clicks find the right pane (`12 / 12` in the desktop lab)
@@ -78,7 +82,7 @@ Running a dozen identical Windows Terminal windows, renamed tabs, moving spinner
     </td>
     <td width="50%" valign="top">
       <h3>Honest Progress Bars</h3>
-      Segmented RPG bars appear <i>only</i> when a session has an actual step list—or custom steps you set via right-click → <b>Track steps</b>. No fake loading spinners burning CPU.
+      Progress bars appear <i>only</i> when a session has an actual step list—or custom steps you set via right-click → <b>Track steps</b>. No fake loading spinners burning CPU.
     </td>
   </tr>
   <tr>
@@ -95,34 +99,18 @@ Running a dozen identical Windows Terminal windows, renamed tabs, moving spinner
 
 ---
 
-## Four Themes and a Compact Edge Strip
+## Light, Dark and a Small Strip
 
-Click the palette icon to switch between **Ember**, **Frost**, **Dusk**, and flat **Graphite**, toggle compact row density, larger text, or thicker progress bars, or collapse Relay into a slim edge strip while watching full-screen video.
+Relay follows the Windows light or dark setting. Open **Options → Appearance** to choose **Light** or **Dark**, smaller rows, larger text or thicker progress bars. The chevron in the header makes Relay a small strip.
 
 <div align="center">
-  <img src="previews/themes-showcase.png" alt="Relay built-in themes Ember, Frost, Dusk, and Graphite shown in compact strip and full panel modes" width="100%" />
-  <sub><em>Illustration (mock-up) with the real theme colours. The screenshots below come from Relay itself.</em></sub>
+  <img src="previews/standard-strips.png" alt="The small strip in the light and the dark theme" width="70%" />
+  <sub><em>These pictures are drawn by Relay's own window code, with sample sessions.</em></sub>
 </div>
 
-Want your own colors? Drop a [`themes.json`](themes.json) next to `Relay.exe`—Relay watches the file and **hot-reloads changes every ~2 seconds** without restarting. See the [UI customization guide](UI-GUIDE.md).
+Want your own colors? Edit the [`themes.json`](themes.json) next to `Relay.exe`. Relay reads it again when it changes. See the [UI customization guide](UI-GUIDE.md).
 
-<details>
-<summary><b>View screenshots drawn by Relay's own window code, with sample sessions</b></summary>
-<br />
-
-| Now, Expanded Details & Previous | Menus, Options & Appearance |
-| :---: | :---: |
-| <img src="previews/ember-now-details-previous.png" alt="Relay Ember theme Now, Details, and Previous tabs" width="100%" /> | <img src="previews/menu-options-appearance-small-rows.png" alt="Relay right-click menu, options, and appearance picker" width="100%" /> |
-
-| Compact Edge Strips (4 Built-in Themes) |
-| :---: |
-| <img src="previews/strips.png" alt="Relay compact strip across Ember, Frost, Dusk, and Graphite" width="100%" /> |
-
-| High Session Count (16 Open), Pinned Outputs & Waiting View |
-| :---: |
-| <img src="previews/many-pinned-empty-waiting.png" alt="Relay handling 16 open sessions and pinned links" width="100%" /> |
-
-</details>
+**The Path of Exile look is a mod.** The metal frame, the gems and the themes Ember, Frost, Dusk and Graphite are in the branch [`mod/poe-style`](https://github.com/ChinmayGit8765/relay/tree/mod/poe-style). To use it, run `git switch mod/poe-style`, then `source\Build.cmd`.
 
 ---
 
@@ -134,7 +122,7 @@ Requires **Windows 10 or 11** (uses the .NET Framework 4.x already built into Wi
 
 1. Download **`Relay.exe`** (170 KB) from the [**latest release**](https://github.com/ChinmayGit8765/relay/releases/latest).
 2. Double-click `Relay.exe`. *(Windows SmartScreen may prompt because the binary is unsigned: click **More info** → **Run anyway**.)*
-3. Drag Relay anywhere on your screen. Press **`Ctrl+Alt+R`** anytime to bring it back.
+3. Relay opens above the clock. Drag it to any place; near an edge it goes to the edge. Press **`Ctrl+Alt+R`** anytime to bring it back.
 
 > **Start with Windows:** Press `Win+R`, run `shell:startup`, and drop a shortcut to `Relay.exe` inside.
 
@@ -159,6 +147,7 @@ Relay started as a one-day experiment where **Codex** and **Claude Code** built,
 2. **Claude Code (v2.0):** Wrote failing regression tests and a real mouse-driven Windows Terminal desktop lab, then rebuilt state detection and tab switching from scratch.
 3. **Codex (v2.1):** Crafted the Path of Exile–style vector frames, cut gems, themes, and segmented progress bars—drawn 100% in WPF primitives with zero image assets.
 4. **Claude Code (v2.2):** Added **Now** and **Previous** tabs, zero-AI session recaps, pinned links/files, stable window positioning, and embedded themes.
+5. **Claude Code (v2.3):** Standard light and dark look, a natural place above the clock, and the Path of Exile look moved to a mod branch.
 
 | Benchmark (verified in [`FINDINGS.md`](FINDINGS.md)) | Initial Build | Relay 2.2 |
 | :--- | :---: | :---: |
@@ -185,19 +174,20 @@ Full proof and raw test logs live in [`FINDINGS.md`](FINDINGS.md), [`Changes.md`
 | Read what happened &amp; grab links/files | Click the chevron (`⌄`) on any row |
 | Browse closed sessions (last 7 days) &amp; pinned links | Switch to the **Previous** tab; click the pin icon to keep any link/file at the top |
 | Resume a closed Claude Code session | **Previous** → expand row → **Continue in a terminal** |
-| Collapse to compact edge strip | Click the chevron (`⌃`) at the top right |
-| Switch themes or row sizing | Click the palette icon ([`UI-GUIDE.md`](UI-GUIDE.md)) |
+| Change to the small strip | Click the chevron at the top right |
+| Switch themes or row sizing | **Options** (`…`) → **Appearance** ([`UI-GUIDE.md`](UI-GUIDE.md)) |
 | Move Relay | Drag it from anywhere on the widget |
+| Hide and show Relay | Click **×**, then click the tray icon |
 
-### What Each Gem Means
+### What Each Badge Means
 
-| Gem | Status | Meaning |
+| Badge | Status | Meaning |
 | :--- | :--- | :--- |
 | **Amber diamond** | `Needs you`, `Needs permission` | Claude Code is blocked waiting for your approval or reply |
 | **Red cross** | `Failed` | The session reported an error or failed command |
 | **Green check** | `Reply ready` | A turn finished and you have not read it yet |
 | **Amber question mark** | `Quiet, check it`, `Tool open, check it` | Codex produced no output for 6+ minutes (long job or hidden approval prompt) |
-| **Blue bars** | `Working` | A turn is actively running; segmented bar shows when a real step list exists |
+| **Blue bars** | `Working` | A turn is actively running; a progress bar shows when a real step list exists |
 | **Grey dash** | `Idle`, `Stopped` | Nothing waiting |
 
 > The timestamp shows how long a session has stayed in its current state. Claude replies automatically mark as read when opened from Relay—or when you bring that tab to the front while active on your PC. Codex chats mark as read when opened from Relay.
